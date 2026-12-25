@@ -729,14 +729,16 @@ const byId = {};
 ALL_CARDS.forEach(c => { byId[c.id] = c; });
 
 /* ============================================================
-   MUTAGEN expansion (v1.4.0): 356 cards drip-unlock 5 per day
-   from 2026-12-25 UTC (day 1 = first 5; day 72 = all 356).
+   MUTAGEN expansion (v1.4.0): 356 cards drop-unlock 10 per day
+   from 2026-12-25 UTC (day 1 = first 10; day 36 = all 356).
+   Rate raised 5 -> 10 per day in v1.4.2 (Vin, 2026-12-25).
    Deterministic UTC for everyone, admin included. Locked
    cards are unobtainable: packs, market, trade, trade-up and
    AI offers only ever draw from the unlocked pool.
    ============================================================ */
 const MUTAGEN_ANCHOR_UTC = Date.UTC(2026, 11, 25);   // 2026-12-25 UTC
-const MUTAGEN_PER_DAY = 5;
+const MUTAGEN_PER_DAY = 10;
+const GAME_VERSION = "1.4.2";
 function mutagenDayNumber(nowMs){
   const d = new Date(nowMs || Date.now());
   const utcMid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -1698,7 +1700,7 @@ function drawYulePack(){
   return pulls;
 }
 /* MUTAGEN pack pools — unlocked cards only, type-appropriate
-   subsets; while the drip pool is still small a subset can be
+   subsets; while the drop pool is still small a subset can be
    empty, and the draw falls back to any unlocked card. */
 function mutagenPool(key, nowMs){
   const unlocked = unlockedMutagen(nowMs);
@@ -1860,7 +1862,7 @@ function tradeUpCost(card){
 function tradeUp(id){
   const card = byId[id];
   if(card && !isUnlocked(card)){
-    toast(card.name+" hasn't unlocked yet — 5 MUTAGEN cards arrive every day");
+    toast(card.name+" hasn't unlocked yet — "+MUTAGEN_PER_DAY+" MUTAGEN cards drop every day");
     return false;
   }
   if(!card || isPullOnly(card)){ toast("That horror is pull-only"); return false; }
@@ -1890,7 +1892,7 @@ function tradeUp(id){
 function buyCard(id){
   const card = byId[id];
   if(card && !isUnlocked(card)){
-    toast(card.name+" hasn't unlocked yet — 5 MUTAGEN cards arrive every day");
+    toast(card.name+" hasn't unlocked yet — "+MUTAGEN_PER_DAY+" MUTAGEN cards drop every day");
     return false;
   }
   if(!card || isPullOnly(card)) return false;
@@ -2095,7 +2097,7 @@ function closeReveal(){
   showScreen("rip");
 }
 
-function mutagenDripPanel(){
+function mutagenDropPanel(){
   const unlocked = mutagenUnlockedCount();
   const collected = mutagenCollected();
   const allIn = unlocked >= MUTAGEN_CARDS.length;
@@ -2105,14 +2107,14 @@ function mutagenDripPanel(){
     .sort((a,b)=>a.unlockIndex-b.unlockIndex);
   return '<div class="panel"><h3 class="gothic">MUTAGEN EXPANSION</h3>'+
     '<p><b style="color:#fff">'+unlocked+'/356 unlocked</b> · '+
-      collected+' collected. 5 new MUTAGEN cards unlock every day '+
+      collected+' collected. '+MUTAGEN_PER_DAY+' new MUTAGEN cards drop every day '+
       '(midnight UTC) — commons first, the prismatic chasers and the '+
       'solid gold card last.</p>'+
     '<div class="mg-progress"><i style="width:'+
       Math.round(unlocked/356*100)+'%"></i></div>'+
     (allIn
       ? '<p>Every MUTAGEN card has unlocked. The full set is loose.</p>'
-      : '<p>Next 5 arrive in <b style="color:#ffd23e">'+
+      : '<p>Next '+MUTAGEN_PER_DAY+' arrive in <b style="color:#ffd23e">'+
         nextUnlockCountdownText()+'</b>'+
         (todays.length ? ' · newest: '+
           todays.map(c=>esc(c.name)).join(", ") : '')+'</p>')+
@@ -2207,7 +2209,7 @@ function ripScreen(){
       ? "ADMIN — unlimited packs"
       : stashOf("yule")+" Yule unopened · "+totalStash()+
         " packs in your stash")+'</div>'+
-    mutagenDripPanel()+
+    mutagenDropPanel()+
     '<h2 class="sec gothic">Your pack stash</h2>'+
     '<p class="sec-sub">Win a battle and a random MUTAGEN booster lands '+
       'here. Every pack rips only cards that have unlocked.</p>'+
@@ -2374,9 +2376,9 @@ function mutagenCollectionHtml(){
   const collected = mutagenCollected();
   let html = '<h2 class="sec gothic">MUTAGEN expansion ('+collected+
     '/356 collected · '+unlocked+'/356 unlocked)</h2>'+
-    '<p class="sec-sub">5 new cards unlock every day at midnight UTC'+
+    '<p class="sec-sub">'+MUTAGEN_PER_DAY+' new cards drop every day at midnight UTC'+
     (unlocked < 356
-      ? ' — next 5 in '+nextUnlockCountdownText()+'.'
+      ? ' — next '+MUTAGEN_PER_DAY+' in '+nextUnlockCountdownText()+'.'
       : ' — the full set has unlocked.')+
     ' Locked cards cannot be pulled, bought or traded for yet.</p>'+
     '<div class="panel" style="padding:12px 16px"><div class="mg-progress">'+
@@ -2672,6 +2674,7 @@ function tradeScreen(){
       'daily featured cards, events, market prices and trade offers rotate '+
       'under the AI operator. Pull rates are fixed; the Santa Claus Prismatic '+
       'Foil Chaser is pull-only.</p>'+
+      '<p style="margin-top:10px;font-size:13px;color:#8a6f73">v'+GAME_VERSION+'</p>'+
     '</div>'+
   '</div>';
   $screen.innerHTML = html;
