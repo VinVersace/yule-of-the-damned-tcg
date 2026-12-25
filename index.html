@@ -1205,6 +1205,12 @@ let syncStatus = "local", uploadTimer = null;
 let authPending = false, authError = null;
 let lastSyncAt = null, lastSyncError = null;
 let saveDirty = false, saveVersionSeq = 0;
+/* cloudReady gates uploads: until a server load has succeeded this
+   session, no upload may fire — a transient load failure must never
+   let an emptier local save blindly overwrite a richer server save
+   on the next persistSave. Set true by loadCloudAndMerge success;
+   reset on sign-out / identity loss. */
+let cloudReady = false;
 const AUTH_PENDING_KEY = "mutagen-daily-packs-auth-pending-v1";
 
 function isAdmin(email){
@@ -1313,7 +1319,7 @@ async function errorDetail(res){
 async function verifyIdentity(){
   if(!session) return false;
   if(session.expires_at && session.expires_at <= Date.now()){
-    if(!await refreshSession()){ session=null; persistSession(); return false; }
+    if(!await refreshSession()){ session=null; cloudReady=false; persistSession(); return false; }
   }
   try{
     let res = await fetch(SUPABASE_URL+"/auth/v1/user",{ headers: authHeaders() });
@@ -1323,7 +1329,7 @@ async function verifyIdentity(){
     if(!res.ok){
       const detail = await errorDetail(res);
       if(res.status===401||res.status===403){
-        session=null; persistSession();
+        session=null; cloudReady=false; persistSession();
         authError = "the server rejected the sign-in session ("+detail+")";
       } else {
         syncStatus = "unavailable";
@@ -1393,10 +1399,11 @@ async function loadCloudAndMerge(){
   if(!session || !userId) return;
   syncStatus = "syncing"; renderChrome();
   try{
-    const res = await fetch(
-      SUPABASE_URL+"/rest/v1/daily_packs_saves?user_id=eq."+
-        encodeURIComponent(userId)+"&select=save,version,updated_at",
-      { headers: authHeaders() });
+    const loadUrl = SUPABASE_URL+"/rest/v1/daily_packs_saves?user_id=eq."+
+        encodeURIComponent(userId)+"&select=save,version,updated_at";
+    let res = await fetch(loadUrl, { headers: authHeaders() });
+    if(res.status===401 && await refreshSession())
+      res = await fetch(loadUrl, { headers: authHeaders() });
     if(!res.ok){
       /* Never upload blind after a failed load — an emptier local
          save must not overwrite a richer server save unseen. */
@@ -1406,6 +1413,7 @@ async function loadCloudAndMerge(){
       return;
     }
     const rows = await res.json();
+    cloudReady = true;
     if(Array.isArray(rows) && rows.length && rows[0].save){
       save = mergeSaves(save, rows[0].save);
       try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
@@ -1422,10 +1430,16 @@ async function loadCloudAndMerge(){
 }
 async function uploadSave(opts){
   if(!session || !userId){ if(!session) syncStatus="local"; return false; }
+  if(!cloudReady && !(opts && opts.force)){
+    /* Server save not loaded yet this session — uploading now could
+       overwrite a richer server save unseen. Retry the load instead;
+       it merges, then uploads. */
+    loadCloudAndMerge();
+    return false;
+  }
   const seqAtStart = saveVersionSeq;
   syncStatus = "syncing"; renderChrome();
-  try{
-    const res = await fetch(SUPABASE_URL+"/rest/v1/daily_packs_saves",{
+  const postSave = ()=>fetch(SUPABASE_URL+"/rest/v1/daily_packs_saves",{
       method:"POST",
       headers: authHeaders({ "Content-Type":"application/json",
                              "Prefer":"resolution=merge-duplicates" }),
@@ -1433,6 +1447,9 @@ async function uploadSave(opts){
                              updated_at:new Date().toISOString() }),
       keepalive: !!(opts && opts.keepalive)
     });
+  try{
+    let res = await postSave();
+    if(res.status===401 && await refreshSession()) res = await postSave();
     if(res.ok){
       syncStatus = "synced";
       lastSyncAt = Date.now();
@@ -1468,10 +1485,19 @@ function flushUpload(){
 }
 document.addEventListener("visibilitychange", ()=>{
   if(document.hidden) flushUpload();
-  else checkAuthPendingReturn();
+  else { checkAuthPendingReturn(); retrySync(); }
 });
 window.addEventListener("pagehide", flushUpload);
 window.addEventListener("beforeunload", flushUpload);
+/* Offline fail-soft + reconnect retry: a failed load/upload is not
+   the end — when the network returns (or the app resurfaces), merge
+   from the server if we never loaded, else flush the pending save. */
+function retrySync(){
+  if(!session || !userId) return;
+  if(!cloudReady) loadCloudAndMerge();
+  else if(saveDirty || syncStatus === "unavailable") uploadSave();
+}
+window.addEventListener("online", retrySync);
 
 function buildAuthorizeUrl(){
   const redirect = (location.protocol==="http:"||location.protocol==="https:")
@@ -1509,7 +1535,18 @@ function checkAuthPendingReturn(){
   }, 4000);
 }
 function signOut(){
+  /* Best-effort lobby leave while the session can still write. */
+  if(session && userId && lobby.joined){
+    try{
+      fetch(SUPABASE_URL+"/rest/v1/daily_packs_lobby?user_id=eq."+
+        encodeURIComponent(userId),
+        { method:"DELETE", headers: authHeaders(), keepalive:true })
+        .catch(()=>{});
+    }catch(e){}
+    lobby.joined = false;
+  }
   session=null; verifiedEmail=null; userId=null; syncStatus="local";
+  cloudReady = false;
   lastSyncAt=null; lastSyncError=null; authError=null;
   clearAuthPending();
   persistSession(); renderChrome(); showScreen(currentTab);
@@ -5139,7 +5176,10 @@ window.__YULE_TEST__ = {
   getAuthState:()=>({ pending:authPending, error:authError,
     email:verifiedEmail, userId:userId, syncStatus:syncStatus,
     lastSyncAt:lastSyncAt, lastSyncError:lastSyncError,
-    hasSession:!!session })
+    cloudReady:cloudReady, saveDirty:saveDirty,
+    hasSession:!!session }),
+  persistSave:persistSave, retrySync:retrySync, signOut:signOut,
+  refreshLobby:refreshLobby
 };
 </script>
 </body>

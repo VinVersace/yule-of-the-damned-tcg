@@ -1,6 +1,6 @@
 /* Yule of the Damned TCG — offline shell for home-screen install.
    Bump CACHE_VERSION whenever the game ships an update. */
-const CACHE_VERSION = "yule-of-the-damned-v1.4.0";
+const CACHE_VERSION = "yule-of-the-damned-v1.4.1";
 const SHELL = [
   ".",
   "index.html",
@@ -35,7 +35,9 @@ const SHELL = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then(cache => cache.addAll(SHELL))
+      // Tolerant precache: one missing asset must never kill the
+      // whole service worker (cache.addAll is all-or-nothing).
+      .then(cache => Promise.allSettled(SHELL.map(u => cache.add(u))))
       .then(() => self.skipWaiting())
   );
 });
