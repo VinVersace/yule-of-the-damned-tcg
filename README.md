@@ -6,6 +6,21 @@
 
 Yule of the Damned TCG is an **18+ horror Christmas trading card game** by **Vin Versace**. Rip packs, collect the damned, and battle mutated horrors in fast, simple Pocket-style battles. Santa is not coming to save you. He is the chase card.
 
+## 🔥 BIG UPDATE v2.2.5 — ONLINE PvP IS HERE
+
+This is an **update to the existing game**. Your collection and save carry over — just install/play the new version.
+
+- 🌐 **ONLINE PvP** — all players combined into one pool across every platform. Battle **live against real players** whenever they're online: presence, matchmaking queue, and direct live challenges.
+- 🪙 **Damned Gold shop** — gold packages, limited-time deals and a Gold + Accessories bundle. Gold buys packs, accessories, Chase Vault cards and more.
+- 🔒 **Purchase-only locked accessories** — premium sleeves, coins, card backs and playmats with radioactive green edging, locked until bought.
+- 👤 **Player profiles** — Google, email, or guest. Profiles, gamesaves and card libraries save to the Versace server.
+- 🤝 **Friends pool** — find players, send friend requests, challenge anyone anytime.
+- ⏱️ **60-second battle turn timer** and gameplay slowed 25% so battles breathe.
+- 📐 **Deck builder & collectibles fixed** — full-bleed layout, true card-shaped sleeves, no stretch, no zoom-out on tall phones.
+- 🎆 **New Year Cheer booster drops midnight Jan 1, 2027** — 50 new horror cards + 4 Prismatic Chase cards.
+
+**📥 Get the update:** [Yule of the Damned TCG — BIG UPDATE v2.2.5: ONLINE PvP (Android APK + videos)](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.5)
+
 ## 🔥 UPDATE v2.2.3 — Damned Gold shop, profiles & friends pool
 
 This is an **update to the existing game** (previous release: v2.2.2). Your collection and save carry over — just install/play the new version.
@@ -40,7 +55,7 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 
 - **iPhone / web (instant play):** https://vinversace.github.io/yule-of-the-damned-tcg/
   - iPhone install: open in Safari → Share → **Add to Home Screen**
-- **Android APK (UPDATE v2.2.3):** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.3
+- **Android APK (BIG UPDATE v2.2.5):** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.5
 
 ## 🎬 Watch
 
@@ -52,7 +67,7 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 - 🎁 **Free pack every 6 hours** — plus MUTAGEN drops of 10 cards every 6 hours
 - 🃏 **Every booster is its own set** — Yule, New Year Cheer, Mutagen, Mutations, God's of Gold, Nuke and more; packs never mix
 - ⚔️ **Pocket-style battles anyone can play** — 20-card decks, first to 3 points, Energy Zone, full card faces, tap an attack and go. Auto AI optional
-- 🤖 **Daily AI OPERATOR rotation** and labeled BOT opponents — no fake opponents
+- 🎄 **Daily rotation** and labeled BOT opponents — no fake opponents
 - 👥 **Friends system** — add players, trade cards, battle friends. Add the creator: friend code **YULE-J9VGXU**
 - 🏪 Marketplace buy & trade, deck builder, coins, daily prize wheel
 - ☁️ Cloud save on the Versace server — your collection follows you, purchases claim automatically
