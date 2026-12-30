@@ -6,7 +6,7 @@
 
 Yule of the Damned TCG is an **18+ horror Christmas trading card game** by **Vin Versace**. Rip packs, collect the damned, and battle mutated horrors in fast, simple Pocket-style battles. Santa is not coming to save you. He is the chase card.
 
-## 🔥 BIG UPDATE v2.2.5 — ONLINE PvP IS HERE
+## 🔥 BIG UPDATE v2.2.6 — ONLINE PvP IS HERE
 
 This is an **update to the existing game**. Your collection and save carry over — just install/play the new version.
 
@@ -19,7 +19,7 @@ This is an **update to the existing game**. Your collection and save carry over 
 - 📐 **Deck builder & collectibles fixed** — full-bleed layout, true card-shaped sleeves, no stretch, no zoom-out on tall phones.
 - 🎆 **New Year Cheer booster drops midnight Jan 1, 2027** — 50 new horror cards + 4 Prismatic Chase cards.
 
-**📥 Get the update:** [Yule of the Damned TCG — BIG UPDATE v2.2.5: ONLINE PvP (Android APK + videos)](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.5)
+**📥 Get the update:** [Yule of the Damned TCG — BIG UPDATE v2.2.6: ONLINE PvP (Android APK + videos)](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.6)
 
 ## 🔥 UPDATE v2.2.3 — Damned Gold shop, profiles & friends pool
 
@@ -55,7 +55,7 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 
 - **iPhone / web (instant play):** https://vinversace.github.io/yule-of-the-damned-tcg/
   - iPhone install: open in Safari → Share → **Add to Home Screen**
-- **Android APK (BIG UPDATE v2.2.5):** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.5
+- **Android APK (BIG UPDATE v2.2.6):** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.6
 
 ## 🎬 Watch
 

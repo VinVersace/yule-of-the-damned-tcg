@@ -1692,7 +1692,7 @@ const MUTAGEN_PER_DAY = 10;                          // old daily rate (pre-anch
 const DROP_WINDOW_MS = 6 * 60 * 60 * 1000;           // 6-hour drop/claim windows
 const MUTAGEN_PER_WINDOW = 10;
 const MUTAGEN_DROP_ANCHOR_UTC = Date.UTC(2026, 11, 31); // 2026-12-31T00:00:00Z
-const GAME_VERSION = "2.2.5";
+const GAME_VERSION = "2.2.6";
 function mutagenDayNumber(nowMs){
   const d = new Date(nowMs || Date.now());
   const utcMid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -4045,7 +4045,7 @@ function startAnalyticsSession(){
   analyticsSessionId = (crypto.randomUUID ? crypto.randomUUID() :
     "s-" + Date.now() + "-" + Math.floor(Math.random()*1e9));
   analyticsSessionStart = Date.now();
-  trackEvent("session_start", { version:"2.2.5",
+  trackEvent("session_start", { version:"2.2.6",
     platform: location.protocol === "file:" ? "android" : "web" });
 }
 function endAnalyticsSession(){
@@ -9472,7 +9472,7 @@ function profileScreen(){
     '<div style="margin:14px"><button class="btn-ghost" id="goto-friends" '+
       'style="width:100%">👥 Friends — add collectors &amp; BOTs</button></div>'+
     '<p class="sec-sub" style="text-align:center;margin-top:18px">'+
-      'Yule of the Damned TCG Version 2.2.5 · by Vin Versace · #MutagenTCG<br>'+
+      'Yule of the Damned TCG Version 2.2.6 · by Vin Versace · #MutagenTCG<br>'+
       '18+ Mature Audiences Only — Horror Themes, Mutated Monsters, Nightmare Christmas<br>'+
       'Original procedural score</p>'+
     playtimeFooterHtml()+
@@ -9550,7 +9550,7 @@ function playtimeText(){
 function playtimeFooterHtml(){
   return '<p class="playtime-foot">⏱ Total playtime '+
     '<b id="playtime-val">'+playtimeText()+'</b> · '+
-    'Yule of the Damned TCG Version 2.2.5 · by Vin Versace<br>'+
+    'Yule of the Damned TCG Version 2.2.6 · by Vin Versace<br>'+
     'Original procedural score</p>';
 }
 setInterval(()=>{
@@ -10706,10 +10706,13 @@ function onlineDotHtml(f){
 setInterval(()=>{ if(session && userId) upsertPublicProfile(); }, 30000);
 
 async function onlineServer(path, opts){
+  opts = opts || {};
+  const prefer = opts.prefer || "return=representation";
+  const clean = Object.assign({}, opts); delete clean.prefer;
   const res = await fetch(SUPABASE_URL+"/rest/v1/"+path,
     Object.assign({ headers: authHeaders(
-      opts && opts.body ? { "Content-Type":"application/json",
-        "Prefer":"return=representation" } : {}) }, opts||{}));
+      opts.body ? { "Content-Type":"application/json",
+        "Prefer":prefer } : {}) }, clean));
   if(res.status===401 && await refreshSession())
     return onlineServer(path, opts);
   return res;
@@ -11022,26 +11025,44 @@ async function enterOnlineMatch(row){
   }
 }
 /* ---- matchmaking queue: ALL online users, one pool ---- */
+/* PvP needs a real server session (RLS is authenticated-only).
+   Admin/signed-in: verify/refresh the existing session — never
+   replace it. Guest-local: upgrade to anonymous server profile.
+   No profile at all: open the profile gate instead of a dead end. */
+async function ensureOnlineSession(){
+  if(session && userId) return true;
+  if(session && await verifyIdentity() && userId) return true;
+  if(playerProfile && playerProfile.kind === "guest-local"){
+    await tryUpgradeGuestProfile();
+    if(session && userId) return true;
+  }
+  if(!session && !playerProfile){ ensureProfileGate(); }
+  return !!(session && userId);
+}
 async function joinOnlineQueue(){
-  if(!session || !userId){ toast("Create your profile to battle online"); return; }
+  if(onlineState.queue) return;
+  if(!await ensureOnlineSession()){
+    toast("Sign in with your profile to battle online — " +
+          "your save and collection stay attached"); return; }
   onlineState.searching = true; showScreen(currentTab);
   try{
     await upsertPublicProfile();
     const deck = myDeckSpecOnline();
     let res = await onlineServer("daily_packs_match_queue", {
-      method:"POST", body:JSON.stringify({ user_id:userId,
+      method:"POST", prefer:"resolution=merge-duplicates,return=representation",
+      body:JSON.stringify({ user_id:userId,
         battle_name:save.battleName || profileDisplayName() || "Collector",
         level:pkLevel().lv, deck_snapshot:deck,
         joined_at:new Date().toISOString() }) });
-    if(!res.ok) throw new Error("queue unavailable");
+    if(!res.ok) throw new Error(await errorDetail(res));
     onlineState.queue = true;
     onlineState.queueSince = Date.now();
     toast("🌐 Searching the online pool…");
     pollOnlineQueue();
   }catch(e){
     onlineState.searching = false;
-    toast("Online battles aren't live on the server yet — " +
-          "async pool challenge still works");
+    toast("Couldn't join the online pool ("+(e.message||e)+
+          ") — check connection and tap Battle Online again");
     showScreen(currentTab);
   }
 }
@@ -11119,7 +11140,8 @@ async function leaveOnlineQueueSilent(){
 }
 /* ---- direct live challenge ---- */
 async function challengeOnline(f){
-  if(!session || !userId){ toast("Create your profile to battle online"); return; }
+  if(!await ensureOnlineSession()){
+    toast("Sign in with your profile to battle online"); return; }
   if(!isOnlineNow(f)){
     toast(f.name+" isn't online right now — async challenge instead");
     challengeFriend(f); return;
@@ -11133,13 +11155,13 @@ async function challengeOnline(f){
                        aDeck:myDeckSpecOnline(),
                        bName:f.name, bDeck:f.deckSnapshot || null } },
         version:0 }) });
-    if(!res.ok) throw new Error("unavailable");
+    if(!res.ok) throw new Error(await errorDetail(res));
     const rows = await res.json();
     toast("🌐 Live challenge sent to "+f.name+" — waiting for accept…");
     watchChallenge(rows[0].id);
   }catch(e){
-    toast("Online battles aren't live on the server yet — " +
-          "async challenge instead");
+    toast("Live challenge failed ("+(e.message||e)+
+          ") — async challenge instead");
     challengeFriend(f);
   }
 }
