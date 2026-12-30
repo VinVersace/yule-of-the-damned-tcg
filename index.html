@@ -46,8 +46,6 @@
  gap:14px;padding:24px;text-align:center;transition:opacity .35s}
 #loading-screen.gone{opacity:0;pointer-events:none}
 
-.online-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7CFC00;box-shadow:0 0 7px #7CFC00;margin:0 3px}
-.online-txt{color:#7CFC00;font-size:12px;font-weight:700}
 /* profile gate (v2.2.3) */
 #profile-gate{position:fixed;inset:0;z-index:200;overflow-y:auto;
   background:radial-gradient(120% 90% at 50% 0%,#2a0d16 0%,#12060b 55%,#070308 100%);
@@ -1661,7 +1659,7 @@ const MUTAGEN_PER_DAY = 10;                          // old daily rate (pre-anch
 const DROP_WINDOW_MS = 6 * 60 * 60 * 1000;           // 6-hour drop/claim windows
 const MUTAGEN_PER_WINDOW = 10;
 const MUTAGEN_DROP_ANCHOR_UTC = Date.UTC(2026, 11, 31); // 2026-12-31T00:00:00Z
-const GAME_VERSION = "2.2.4";
+const GAME_VERSION = "2.2.3";
 function mutagenDayNumber(nowMs){
   const d = new Date(nowMs || Date.now());
   const utcMid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -4014,7 +4012,7 @@ function startAnalyticsSession(){
   analyticsSessionId = (crypto.randomUUID ? crypto.randomUUID() :
     "s-" + Date.now() + "-" + Math.floor(Math.random()*1e9));
   analyticsSessionStart = Date.now();
-  trackEvent("session_start", { version:"2.2.4",
+  trackEvent("session_start", { version:"2.2.3",
     platform: location.protocol === "file:" ? "android" : "web" });
 }
 function endAnalyticsSession(){
@@ -4813,9 +4811,9 @@ function aiDealBlock(){
 }
 function aiPanelHead(){
   return '<div class="ai-head"><span class="ai-dot"></span>'+
-    '<span class="ai-name gothic">DAMNED WATCH</span>'+
-    '<span class="ai-pill">DAILY ROTATION</span></div>'+
-    '<div class="ai-headline">Santa Watch — every Prismatic Foil Chaser sighting, tracked daily</div>';
+    '<span class="ai-name gothic">AI OPERATOR</span>'+
+    '<span class="ai-pill">MONITORED &amp; OPERATED BY AI</span></div>'+
+    '<div class="ai-headline">Santa Watch - the AI tracks every Prismatic Foil Chaser sighting</div>';
 }
 function syncLabelText(){
   if(syncStatus === "synced" && lastSyncAt)
@@ -5118,12 +5116,12 @@ function newScreen(){
     '<div class="ai-panel">'+aiPanelHead()+
       '<div class="feed">'+
         '<div class="featured">'+cardImg(f)+
-          '<div class="cap">FEATURED<br>TODAY</div></div>'+
+          '<div class="cap">AI FEATURED<br>TODAY</div></div>'+
         '<div class="items">'+
-          '<div class="item"><span class="tag-ai">DAILY DROP</span>Featured mutation today: '+
-            esc(f.name)+' ('+esc(f.rarity)+', '+esc(String(f.type).split(' · ')[0])+'). Spotlighted in the arena today.</div>'+
-          '<div class="item"><span class="tag-ai">EVENT</span>Santa Watch - the AI tracks every '+
-            'Prismatic Foil Chaser sighting. Runs until the arena rotates at midnight UTC.</div>'+
+          '<div class="item"><span class="tag-ai">AI DROP</span>Featured mutation today: '+
+            esc(f.name)+' ('+esc(f.rarity)+', '+esc(String(f.type).split(' · ')[0])+'). The operator spotlights it in the arena.</div>'+
+          '<div class="item"><span class="tag-ai">AI EVENT</span>Santa Watch - the AI tracks every '+
+            'Prismatic Foil Chaser sighting. Runs until the operator rotates the arena at midnight UTC.</div>'+
           '<div class="item"><span class="tag-ai">AI MARKET</span>'+esc(ai.marketRarity)+
             ' cards trade at '+ai.pct[ai.marketRarity]+'% of base coin price today. '+
             'Prices re-roll daily under AI management.</div>'+
@@ -5258,7 +5256,7 @@ function marketplaceScreen(){
       'pull-only.</p>';
   if(!missingMg.length){
     html += '<div class="panel"><h3 class="gothic">Every unlocked MUTAGEN card is yours</h3>'+
-      '<p>More arrive at midnight UTC. The damned are patient. Are you?</p></div>';
+      '<p>More arrive at midnight UTC. The operator is patient. Are you?</p></div>';
   } else {
     html += '<div class="grid">';
     missingMg.forEach(card=>{
@@ -5510,10 +5508,10 @@ function tradeScreen(){
           '<div class="item">Trade spares with the operator — duplicates always '+
             'keep one copy, and the Santa Claus Prismatic Foil Chaser stays '+
             'pull-only. No exceptions, no favourites.</div>'+
-          '<div class="item"><span class="tag-ai">VAULT</span>Your vault: '+
+          '<div class="item"><span class="tag-ai">AI MONITOR</span>Your vault: '+
             yuleCollected()+'/'+CARDS.length+' Yule and '+mutagenCollected()+
             '/356 MUTAGEN catalogued ('+mutagenUnlockedCount()+
-            ' unlocked). Every escape route is watched.</div>'+
+            ' unlocked). The operator watches every escape route.</div>'+
         '</div>'+
       '</div>'+
       '<div class="ai-deal">'+
@@ -5609,8 +5607,9 @@ function tradeScreen(){
       assetImg("logo","","Yule of the Damned TCG")+
       '<h3 class="gothic">YULE OF THE DAMNED TCG</h3>'+
       '<p>18+ mature audiences only. Horror themes and mutated monsters '+
-      'throughout — no jump scares, just dread. Daily featured cards, events, market prices and trade offers rotate '+
-      'every day. Pull rates are fixed; the Santa Claus Prismatic '+
+      'throughout — no jump scares, just dread. Monitored and operated by AI: '+
+      'daily featured cards, events, market prices and trade offers rotate '+
+      'under the AI operator. Pull rates are fixed; the Santa Claus Prismatic '+
       'Foil Chaser is pull-only.</p>'+
       '<p style="margin-top:10px;font-size:13px;color:#8a6f73">v'+GAME_VERSION+'</p>'+
     '</div>'+
@@ -6077,18 +6076,18 @@ let battle = null;
 const BATTLE_SPEED = 0.75;
 const TURN_SECONDS = 60;   // per-turn decision timer, both sides
 let battleDelay = Math.round(650 / BATTLE_SPEED);  // AI step pacing
-/* Auto Play: the AI pilots the PLAYER's deck with the same
+/* Auto AI: the AI pilots the PLAYER's deck with the same
    legal-play engine. Toggle any time; off = instant manual
    control (takes effect between actions — an attack already
    animating resolves), on = resumes. Preference saved. */
 let autoAi = !!save.autoAi;
 let autoSeq = 0;
 function autoAiBarHtml(){
-  return '<div class="auto-bar"><span>🤖 <b>Auto Play</b> — '+
-    (autoAi ? "playing your deck for you. Toggle off any time to take control."
-            : "let Auto Play play your deck hands-off.")+
+  return '<div class="auto-bar"><span>🤖 <b>Auto AI</b> — '+
+    (autoAi ? "piloting your deck. Toggle off any time to take control."
+            : "let the AI pilot your deck hands-off.")+
     '</span><button class="btn-auto'+(autoAi?" on":"")+'" id="auto-ai-toggle">'+
-    (autoAi ? "Auto Play: ON" : "Auto Play: OFF")+'</button></div>';
+    (autoAi ? "Auto AI: ON" : "Auto AI: OFF")+'</button></div>';
 }
 function bindAutoAi(){
   const btn = document.getElementById("auto-ai-toggle");
@@ -6100,8 +6099,8 @@ function setAutoAi(on){
   save.autoAi = autoAi;
   save.autoAiSetAt = Date.now();
   persistSave();
-  toast(autoAi ? "🤖 Auto Play on — playing your deck"
-               : "Auto Play off — you're in control");
+  toast(autoAi ? "🤖 Auto AI on — piloting your deck"
+               : "Auto AI off — you're in control");
   if(battle && !battle.over){
     if(autoAi){
       if(battle.phase === "coin" && !battle.flipping && !battle.coinCall)
@@ -6127,7 +6126,7 @@ function autoSetup(){
   if(!monsters.length) return;
   battle.setupActive = monsters[0].i;
   battle.setupBench = monsters.slice(1,1+BENCH_MAX).map(x=>x.i);
-  blog("🤖 Auto Play sets up your side.");
+  blog("🤖 Auto AI sets up your side.");
   confirmSetup();
 }
 function autoPromote(){
@@ -6136,7 +6135,7 @@ function autoPromote(){
   me.bench.sort((a,b)=>(monHp(b)-b.damage)-(monHp(a)-a.damage));
   me.active = me.bench.shift();
   battle.ui.mode = null;
-  blog("🤖 Auto Play promotes "+me.active.card.name+".");
+  blog("🤖 Auto AI promotes "+me.active.card.name+".");
   showScreen("battle");
   if(battle.promoteResolve){
     const r = battle.promoteResolve; battle.promoteResolve = null; r();
@@ -6282,8 +6281,8 @@ function startAiBattleFlow(bot, opp){
   if(bot) blog("🤖 BOT battle vs "+bot.name+" ("+bot.difficulty+
                ") — an AI operator, not a real player.");
   if(opp) blog("⚔ Challenge vs "+opp.name+" (Lv. "+opp.level+") — "+
-               "battle their published deck. "+
-               "");
+               "async battle: the AI pilots their published deck. "+
+               "They don't need to be online.");
   showLoadingScreen(autoAi ? 250 : 750);
   showScreen("battle");
   setTimeout(()=>{
@@ -6310,7 +6309,7 @@ async function callCoin(call){
   battle.firstPlayer = playerFirst ? "me" : "ai";
   blog("The logo token lands "+(battle.coinHeads?"heads":"tails")+
        " — you called "+call+". "+
-       (playerFirst ? "You begin." : battle.ai.name+" begins."));
+       (playerFirst ? "You begin." : "The operator begins."));
   // Opening hands + mulligans (reveal, reshuffle, redraw).
   ["me","ai"].forEach(key=>{
     const side = sideOf(key);
@@ -6351,7 +6350,7 @@ function confirmSetup(){
   if(battle.ai.mulligans) drawCards(me, battle.ai.mulligans);
   if(battle.me.mulligans) drawCards(battle.ai, battle.me.mulligans);
   blog("Setup complete — first to "+POINTS_TO_WIN+" points wins. "+
-       (battle.firstPlayer==="me" ? "Your turn first." : battle.ai.name+"'s turn first."));
+       (battle.firstPlayer==="me" ? "Your turn first." : "Operator's turn first."));
   battle.phase = "play";
   beginTurn(battle.firstPlayer);
 }
@@ -6381,7 +6380,7 @@ function turnTimerTick(){
     stopTurnTimer(); return;
   }
   if(battle.busy){ turnDeadline += 200; return; }  // pause during FX
-  /* Watchdog: Auto Play must never soft-lock on the player's turn. */
+  /* Watchdog: Auto AI must never soft-lock on the player's turn. */
   if(turnTimerKey === "me" && autoAi && aiRunning === 0 &&
      battle.phase === "play" && turnSecondsLeft() <= TURN_SECONDS - 2){
     aiTakeTurn("me"); return;
@@ -6471,7 +6470,7 @@ function endBattle(winnerKey, reason){
          packByKey[rewardKey].name+" booster pack.");
     persistSave(); renderChrome();
   } else {
-    blog("Defeat — Santa laughs. "+battle.ai.name+" keeps your coins — this time.");
+    blog("Defeat — Santa laughs. The operator keeps your coins — this time.");
   }
   showScreen("battle");
 }
@@ -6933,7 +6932,7 @@ function bestMove(mon, def){
 }
 /* One legal-play engine pilots either side: the opponent
    (key "ai", at battle.difficulty for BOT battles) and, with
-   Auto Play on, the player's own deck (key "me", normal). */
+   Auto AI on, the player's own deck (key "me", normal). */
 async function aiTakeTurn(key){
   aiRunning++;
   try{ return await aiTakeTurnInner(key); }
@@ -7044,7 +7043,7 @@ async function aiTakeTurnInner(key){
     if(battle.over || aborted()) return;
     await attack(key, moveIdx);
   } else {
-    blog(key === "me" ? "🤖 Auto Play ends your turn."
+    blog(key === "me" ? "🤖 Auto AI ends your turn."
                       : side.name+" ends its turn.");
     await finishTurn(key);
   }
@@ -7081,7 +7080,7 @@ function battleTabScreen(){
   let html = '<div class="screen">'+
     '<div class="pre-battle">'+
     '<button class="pb-rules" id="pb-rules">Battle Rules ⊕</button>'+
-    '<div class="pb-opp"><div class="pb-opp-head gothic">Opponent Deck</div>'+
+    '<div class="pb-opp"><div class="pb-opp-head gothic">The Operator Deck</div>'+
     '<div class="pb-opp-body">'+
       (feat && feat.face ? '<img src="'+feat.face+'" alt="">' : '')+
       '<div class="pb-rewards"><h4>FIRST-TIME REWARDS</h4>'+
@@ -7205,14 +7204,13 @@ function battleTabScreen(){
   });
   html += '</div></div>';
 
-  html += incomingChallengesHtml() + onlinePanelHtml();
   /* lobby */
   const rows = lobby.rows || [];
   html += '<div class="panel" id="lobby-panel">'+
     '<p class="lobby-copy">This queue is real. Only actual players who joined '+
     'appear below — no fake opponents, no bots dressed as people. Head-to-head '+
     'live matches open from this queue; until another player is waiting, battle '+
-    'a BOT to sharpen your deck. Share the game so challengers can queue up '+
+    'the AI to sharpen your deck. Share the game so challengers can queue up '+
     'against you.</p>'+
     '<input class="lobby-input" id="battle-name" maxlength="40" '+
       'placeholder="Your battle name (e.g. Vin Versace)" value="'+
@@ -7228,7 +7226,7 @@ function battleTabScreen(){
       'Google to join it and save your deck to the Versace server.'+
       '<br><button class="btn-signin" data-action="sign-in">Sign in with Google</button></div>';
   } else if(lobby.state==="unavailable"){
-    html += '<div class="lobby-note">Lobby unavailable right now — the BOT arena '+
+    html += '<div class="lobby-note">Lobby unavailable right now — the AI arena '+
       'above still works. Try Refresh in a bit.</div>';
   } else if(lobby.state==="guest"){
     html += '<div class="lobby-note">Sign in to see who is waiting and join the queue.</div>';
@@ -7239,7 +7237,7 @@ function battleTabScreen(){
     html += '<p class="sec-sub">Checking the queue…</p>';
   } else if(!rows.length){
     html += '<p class="sec-sub">Nobody waiting right now. Join the queue and '+
-      'share the game so challengers can find you — or battle a BOT above.</p>';
+      'share the game so challengers can find you — or battle the AI above.</p>';
   } else {
     html += '<div class="panel" style="margin-top:12px">';
     rows.forEach(r=>{
@@ -7279,7 +7277,6 @@ function battleTabScreen(){
   $screen.innerHTML = html;
   bindActions($screen);
   bindAutoAi();
-  bindOnlineButtons($screen);
   ensureLobby();
   ensureBots();
   $screen.querySelectorAll("[data-bot-battle]").forEach(el=>{
@@ -7557,7 +7554,7 @@ function arenaScreen(){
     html += '<div class="vs-screen">'+
       '<div class="vs-top"><div class="vs-inner">'+
         (feat && feat.face ? '<img class="vs-ava" src="'+feat.face+'" alt="">' : '')+
-        '<span class="vs-pill">'+(battle.bot ? "BOT" : battle.opp ? "PLAYER" : "BOT")+'</span>'+
+        '<span class="vs-pill">'+(battle.bot ? "BOT" : "AI OPERATOR")+'</span>'+
         '<div class="vs-name">'+esc(battle.ai.name)+'</div></div></div>'+
       '<div class="vs-mid">VS.</div>'+
       '<div class="vs-bottom"><div class="vs-inner">'+
@@ -7708,7 +7705,7 @@ function arenaScreen(){
   } else if(battle.busy){
     prompt = "⚔ <b>Attacking…</b>";
   } else if(autoAi && battle.turn === "me"){
-    prompt = "🤖 <b>Auto Play is playing for you</b> — toggle it off above to play yourself.";
+    prompt = "🤖 <b>Auto AI is playing for you</b> — toggle it off above to play yourself.";
   } else if(!myTurn){
     prompt = "👹 <b>Enemy turn…</b> watch out!";
   } else if(battle.ui.mode === "potion"){
@@ -8333,7 +8330,7 @@ const LOADING_TIPS = [
   "Free packs renew every <b>6 hours</b>. Don't miss one!",
   "Spin the <b>Daily Prize Wheel</b> on the home screen — it's free.",
   "One of a Kind cryptids hide in the foil slot: <b>1 in 5,000</b>.",
-  "Santa himself is <b>1 in 100,000</b>. Santa is watching.",
+  "Santa himself is <b>1 in 100,000</b>. The Operator is watching.",
   "Every pack is <b>5 cards</b> — and never a duplicate inside one pack."
 ];
 let __loadingUntil = 0;
@@ -8679,8 +8676,8 @@ function homeScreen(){
   $screen.innerHTML = '<div class="screen">'+
     '<div class="pk-news"><img src="'+ASSETS.hero+'" alt="" '+
       'onerror="this.onerror=null;this.src=\''+ASSET_FALLBACK.hero+'\'">'+
-      '<div class="pk-news-txt"><small>SANTA WATCH</small>'+
-      'Every Prismatic Foil Chaser sighting, tracked daily</div></div>'+
+      '<div class="pk-news-txt"><small>AI OPERATOR · SANTA WATCH</small>'+
+      'The AI tracks every Prismatic Foil Chaser sighting</div></div>'+
     '<div class="pk-carousel" id="pk-carousel">'+
       PACK_TYPES.map((p,i)=>
         '<div class="pk-pack'+(i===pkPackIdx?" sel":"")+'" data-pack-idx="'+i+'">'+
@@ -8711,10 +8708,10 @@ function homeScreen(){
     mutagenDropPanel()+
     '<div class="ai-panel">'+aiPanelHead()+
       '<div class="feed"><div class="items">'+
-        '<div class="item"><span class="tag-ai">DAILY DROP</span>Featured mutation today: '+
+        '<div class="item"><span class="tag-ai">AI DROP</span>Featured mutation today: '+
           esc(ai.featured.name)+' ('+esc(ai.featured.rarity)+').</div>'+
-        '<div class="item"><span class="tag-ai">EVENT</span>Santa Watch runs until '+
-          'the arena rotates at midnight UTC.</div>'+
+        '<div class="item"><span class="tag-ai">AI EVENT</span>Santa Watch runs until '+
+          'the operator rotates the arena at midnight UTC.</div>'+
         '<div class="item"><span class="tag-ai">AI MARKET</span>'+esc(ai.marketRarity)+
           ' cards trade at '+ai.pct[ai.marketRarity]+'% of base coin price today.</div>'+
         '<div class="item"><span class="tag-ai">AI TRADE</span>Operator offer: '+
@@ -9441,7 +9438,7 @@ function profileScreen(){
     '<div style="margin:14px"><button class="btn-ghost" id="goto-friends" '+
       'style="width:100%">👥 Friends — add collectors &amp; BOTs</button></div>'+
     '<p class="sec-sub" style="text-align:center;margin-top:18px">'+
-      'Yule of the Damned TCG Version 2.2.4 · by Vin Versace · #MutagenTCG<br>'+
+      'Yule of the Damned TCG Version 2.2.3 · by Vin Versace · #MutagenTCG<br>'+
       '18+ Mature Audiences Only — Horror Themes, Mutated Monsters, Nightmare Christmas<br>'+
       'Original procedural score</p>'+
     playtimeFooterHtml()+
@@ -9519,7 +9516,7 @@ function playtimeText(){
 function playtimeFooterHtml(){
   return '<p class="playtime-foot">⏱ Total playtime '+
     '<b id="playtime-val">'+playtimeText()+'</b> · '+
-    'Yule of the Damned TCG Version 2.2.4 · by Vin Versace<br>'+
+    'Yule of the Damned TCG Version 2.2.3 · by Vin Versace<br>'+
     'Original procedural score</p>';
 }
 setInterval(()=>{
@@ -9992,7 +9989,8 @@ async function challengeFriend(f){
       { status:f.status, incoming:f.incoming, rowId:f.rowId });
   }catch(e){ /* cached entry still battles */ }
   if(!entry.deckSnapshot)
-    toast(entry.name+" hasn't published a deck yet — battle a house deck in their name");
+    toast(entry.name+" hasn't published a deck yet — AI fields a "+
+          "stand-in deck in their name");
   startAiBattleFlow(null, entry);
 }
 async function tradeWithFriend(f){
@@ -10024,15 +10022,13 @@ function friendCardHtml(f){
   return '<div class="db-row friend-row">'+
     '<div class="friend-av">'+esc((f.name||"?").charAt(0).toUpperCase())+'</div>'+
     '<div class="d-main"><div class="d-name">'+esc(f.name)+
-      (f.botId ? ' <span class="bot-badge">BOT</span>' : onlineDotHtml(f))+'</div>'+
+      (f.botId ? ' <span class="bot-badge">BOT</span>' : '')+'</div>'+
     '<div class="d-sub">Lv. '+f.level+
       (f.wins||f.losses ? ' · '+f.wins+'W–'+f.losses+'L' : '')+
       (f.friendCode ? ' · '+esc(f.friendCode) : '')+
       (f.lastActive ? ' · active '+new Date(f.lastActive).toLocaleDateString() : '')+
       '</div></div>'+
     '<div class="friend-actions">'+
-    (!f.botId && isOnlineNow(f)
-      ? '<button class="btn-solid" data-online-challenge="'+esc(f.userId)+'">🌐 Live</button>' : '')+
     '<button class="btn-ghost" data-friend-battle="'+esc(key)+'">⚔ Battle</button>'+
     '<button class="btn-ghost" data-friend-trade="'+esc(key)+'">⇄ Trade</button>'+
     '<button class="btn-ghost" data-friend-remove="'+esc(key)+'" '+
@@ -10235,7 +10231,7 @@ function poolRowHtml(f){
       '" data-friend-name="'+esc(f.name)+'">Add</button>';
   return '<div class="db-row friend-row">'+
     '<div class="friend-av">'+esc((f.name||"?").charAt(0).toUpperCase())+'</div>'+
-    '<div class="d-main"><div class="d-name">'+esc(f.name)+onlineDotHtml(f)+'</div>'+
+    '<div class="d-main"><div class="d-name">'+esc(f.name)+'</div>'+
     '<div class="d-sub">Lv. '+f.level+
       (f.collectionCount ? ' · '+f.collectionCount+' cards' : '')+
       (f.wins||f.losses ? ' · '+f.wins+'W–'+f.losses+'L' : '')+
@@ -10244,9 +10240,6 @@ function poolRowHtml(f){
         new Date(f.lastActive).toLocaleDateString() : '')+
     '</div></div>'+
     '<div class="friend-actions">'+addBtn+
-    (isOnlineNow(f)
-      ? '<button class="btn-solid" data-online-challenge="'+esc(f.userId)+'">🌐 Live</button>'
-      : '')+
     '<button class="btn-ghost" data-pool-battle="'+esc(f.userId)+'">'+
     '⚔ Challenge</button></div></div>';
 }
@@ -10268,7 +10261,7 @@ function ownProfileCardHtml(){
     '<p style="color:var(--muted);line-height:1.5;font-size:13px;margin:8px 0 0">'+
     'Your profile is in the general pool — anyone can find you by '+
     'name or friend code, send a request, or challenge your deck '+
-    'anytime.</p></div>';
+    'anytime (the AI pilots it while you are away).</p></div>';
 }
 function friendsScreen(){
   const fc = save.friendsCache;
@@ -10277,8 +10270,6 @@ function friendsScreen(){
     '<p class="sec-sub">Every player profile is in one pool — '+
     'find friends, answer requests, challenge anyone anytime.</p>';
   html += ownProfileCardHtml();
-  html += incomingChallengesHtml();
-  html += onlinePanelHtml();
   if(friendsState.state === "unavailable")
     html += '<p class="auth-note err" style="margin:0 14px 12px">'+
       'Friends service unavailable right now — your saved friends '+
@@ -10338,9 +10329,9 @@ function friendsScreen(){
   html += '<h2 class="sec gothic">BATTLE POOL — PLAYERS</h2>'+
     '<div class="panel" style="margin:0 14px">'+
     '<p style="color:var(--muted);line-height:1.55;margin-top:0">'+
-    'Recent players from the general pool. Green dot = online now: '+
-    'hit 🌐 Live for a real-time battle, or ⚔ Challenge for an '+
-    'async deck battle anytime.</p>'+
+    'Recent players from the general pool. Add them as friends or '+
+    'challenge their deck right now — async battle, the AI pilots '+
+    'their published deck, no waiting for them to be online.</p>'+
     (friendsState.poolState==="loading"
       ? '<p style="color:var(--muted)">Loading players…</p>'
       : friendsState.pool && friendsState.pool.length
@@ -10392,7 +10383,6 @@ function friendsScreen(){
       const f = all.find(x=>x.userId===el.dataset.poolBattle);
       if(f) challengeFriend(f);
     }));
-  bindOnlineButtons($screen);
   const poolBtn = document.getElementById("pool-refresh");
   if(poolBtn) poolBtn.addEventListener("click", ()=>loadPool());
   const copy2 = document.getElementById("copy-friend-code2");
@@ -10637,675 +10627,6 @@ proposeBotTrade = function(){ const r=_proposeBotTrade(); if(r&&r.ok) gpgsOnTrad
 const _tradeAllExtras = tradeAllExtras;
 tradeAllExtras = function(){ const r=_tradeAllExtras(); if(r&&r.count) gpgsOnTrade(); return r; };
 
-
-/* ============================================================
-   ONLINE PvP (v2.2.4, Vin Dec 30): "combine all users so
-   they can battle if online." One combined pool across every
-   platform/version on the Versace server: presence (green
-   dot), Battle Online matchmaking queue, direct live
-   challenges to online friends/pool players, realtime-synced
-   turn-based battles (Supabase Realtime broadcast + REST
-   state row as source of truth, polling fallback), 60s turn
-   timer, disconnect rejoin + timeout forfeit. Async deck-
-   snapshot challenges remain as the nobody-online fallback.
-   Server tables: daily_packs_matches + daily_packs_match_queue
-   (migration 20261230123200_online_pvp.sql).
-   Anti-cheat honesty: state is client-written by the turn
-   owner (no game server), so a tampered client could forge
-   state; mitigations are RLS participants-only, versioned
-   compare-and-swap writes, move legality enforced by the
-   shared engine on the acting client, and winner/W-L only
-   recorded from the shared final state. Full server-side
-   validation would need an Edge Function referee (future).
-   ============================================================ */
-const ONLINE_WINDOW_MS = 120000;
-let onlineState = { queue:false, queueSince:0, match:null,
-  incoming:[], pollInt:null, pushInt:null, rt:null,
-  lastHash:"", recorded:false, searching:false };
-function isOnlineNow(f){
-  return !!(f && f.lastActive &&
-    Date.now() - new Date(f.lastActive).getTime() < ONLINE_WINDOW_MS);
-}
-function onlineDotHtml(f){
-  return isOnlineNow(f)
-    ? ' <span class="online-dot" title="Online now"></span>' +
-      '<span class="online-txt">Online now</span>' : "";
-}
-/* Presence heartbeat: refresh last_seen_at every 30s signed in. */
-setInterval(()=>{ if(session && userId) upsertPublicProfile(); }, 30000);
-
-async function onlineServer(path, opts){
-  const res = await fetch(SUPABASE_URL+"/rest/v1/"+path,
-    Object.assign({ headers: authHeaders(
-      opts && opts.body ? { "Content-Type":"application/json",
-        "Prefer":"return=representation" } : {}) }, opts||{}));
-  if(res.status===401 && await refreshSession())
-    return onlineServer(path, opts);
-  return res;
-}
-function myDeckSpecOnline(){
-  const d = effectiveDeck();
-  return { name:d.name || "Damned Deck", cards:d.cards,
-           trainers:d.trainers };
-}
-function specFromSnapshot(snap, name){
-  if(snap && snap.cards && Object.keys(snap.cards).length){
-    const d = normalizeDeck(snap) || defaultDeck();
-    d.name = name || d.name;
-    return trimDeckToSize(d);
-  }
-  return aiDeckSpec();
-}
-/* ---- canonical state (de)serialization: sides a/b ---- */
-function serInst(i){ return i ? { uid:i.uid, kind:i.kind,
-  cardId:i.cardId || null, trainerId:i.trainerId || null,
-  energyType:i.energyType || null } : null; }
-function deInst(i){ if(!i) return null;
-  const o = { uid:i.uid, kind:i.kind };
-  if(i.cardId) o.cardId = i.cardId;
-  if(i.trainerId) o.trainerId = i.trainerId;
-  if(i.energyType) o.energyType = i.energyType;
-  if(o.uid >= uidSeq) uidSeq = o.uid + 1;
-  return o; }
-function serMon(m){ return m ? { inst:serInst(m.inst),
-  cardId:m.card.id, damage:m.damage, energy:m.energy.slice(),
-  cond:Object.assign({}, m.cond), paralyzedAt:m.paralyzedAt,
-  cantRetreatUntil:m.cantRetreatUntil, playedTurn:m.playedTurn,
-  evolvedTurn:m.evolvedTurn, phage:!!m.phage } : null; }
-function deMon(m){ if(!m) return null;
-  return { inst:deInst(m.inst), card:byId[m.cardId],
-    damage:m.damage||0, energy:(m.energy||[]).slice(),
-    cond:m.cond||{}, paralyzedAt:m.paralyzedAt ?? -1,
-    cantRetreatUntil:m.cantRetreatUntil ?? -1,
-    playedTurn:m.playedTurn||0, evolvedTurn:m.evolvedTurn ?? -1,
-    phage:!!m.phage }; }
-function serSide(s){ return { name:s.name,
-  deck:s.deck.map(serInst), hand:s.hand.map(serInst),
-  discard:s.discard.map(serInst), active:serMon(s.active),
-  bench:s.bench.map(serMon), points:s.points,
-  attached:!!s.attached, supporter:!!s.supporter,
-  stadiumPlayed:!!s.stadiumPlayed, retreated:!!s.retreated,
-  mulligans:s.mulligans||0, turnsTaken:s.turnsTaken||0 }; }
-function deSide(s, isMe){ return { name:s.name, isAI:false,
-  deck:(s.deck||[]).map(deInst), hand:(s.hand||[]).map(deInst),
-  discard:(s.discard||[]).map(deInst), active:deMon(s.active),
-  bench:(s.bench||[]).map(deMon), points:s.points||0,
-  attached:!!s.attached, supporter:!!s.supporter,
-  stadiumPlayed:!!s.stadiumPlayed, retreated:!!s.retreated,
-  mulligans:s.mulligans||0, turnsTaken:s.turnsTaken||0 }; }
-function mySideKey(){ return onlineState.match.mySide; }
-function oppSideKey(){ return mySideKey()==="a" ? "b" : "a"; }
-function localKey(canon){ return canon===mySideKey() ? "me" : "ai"; }
-function canonKey(local){ return local==="me" ? mySideKey() : oppSideKey(); }
-function serializeOnlineBattle(){
-  const st = { v:1, phase:battle.phase,
-    turn: battle.turn ? canonKey(battle.turn) : null,
-    turnCount:battle.turnCount,
-    firstPlayer: battle.firstPlayer ? canonKey(battle.firstPlayer) : null,
-    stadium: battle.stadium ? { trainerId:battle.stadium.trainerId,
-      owner:canonKey(battle.stadium.owner) } : null,
-    log:battle.log.slice(-80), over:!!battle.over,
-    winner: battle.winner ? canonKey(battle.winner) : null,
-    pendingPromote: battle.onlinePendingPromote || null,
-    turnStarted: !!battle.onlineTurnStarted,
-    turnDeadline: turnDeadline || null,
-    sides:{} };
-  st.sides[mySideKey()] = serSide(battle.me);
-  st.sides[oppSideKey()] = serSide(battle.ai);
-  return st;
-}
-function applyOnlineState(st){
-  if(!st || !st.sides) return;
-  const prevUi = battle ? battle.ui : { selHand:-1, mode:null };
-  const prevResolve = battle ? battle.promoteResolve : null;
-  battle = { phase:st.phase, turn: st.turn ? localKey(st.turn) : null,
-    turnCount:st.turnCount||0,
-    firstPlayer: st.firstPlayer ? localKey(st.firstPlayer) : null,
-    me:deSide(st.sides[mySideKey()], true),
-    ai:deSide(st.sides[oppSideKey()], false),
-    bot:null, opp:onlineState.match.opp, difficulty:"normal",
-    stadium: st.stadium ? { trainerId:st.stadium.trainerId,
-      owner:localKey(st.stadium.owner) } : null,
-    log:(st.log||[]).slice(), over:false, winner:null,
-    coinCall:null, coinHeads:null, flipping:false,
-    setupActive:null, setupBench:[], ui:prevUi,
-    koRarities:[], promoteResolve:prevResolve, spec:effectiveDeck(),
-    fx:null, fxAttach:null, fxPrize:null, busy:false,
-    online:true, onlinePendingPromote:st.pendingPromote || null,
-    onlineTurnStarted:!!st.turnStarted };
-  currentTab = "battle";
-  if(st.over){
-    if(st.winner !== mySideKey())
-      battle.log = battle.log.filter(l =>
-        !/^Victory — the damned/.test(l) && !/^⭐ Star earned/.test(l));
-    battle.over = false;
-    endBattle(localKey(st.winner),
-      st.winner===mySideKey() ? "Victory — live online battle won."
-                              : "Defeat — live online battle lost.");
-    onlineState.recorded = true;
-    return;
-  }
-  /* Opponent KO'd my Active: I choose the promotion. */
-  if(st.pendingPromote === mySideKey() && !battle.me.active &&
-     battle.me.bench.length){
-    battle.ui.mode = "promote";
-    blog("Choose your next Active horror.");
-    battle.promoteResolve = ()=>{
-      battle.onlinePendingPromote = null;
-      battle.ui.mode = null;
-      pushOnlineState(true);
-    };
-    showScreen("battle");
-    return;
-  }
-  /* My Active was promoted by opponent-side resolution: release
-     any local wait (attack flow) and continue. */
-  if(prevResolve && battle.me.active && st.pendingPromote !== mySideKey()){
-    battle.promoteResolve = null;
-    showScreen("battle");
-    prevResolve();
-    return;
-  }
-  showScreen("battle");
-  /* My turn, not yet begun (draw/Energy/timer run on my client). */
-  if(battle.phase==="play" && battle.turn==="me" &&
-     !battle.onlineTurnStarted){
-    battle.onlineTurnStarted = true;
-    beginTurn("me");
-    pushOnlineState(true);
-  } else if(battle.phase==="play" && battle.turn==="ai"){
-    /* Show opponent clock from shared deadline. */
-    stopTurnTimer();
-    turnTimerKey = "ai";
-    turnDeadline = st.turnDeadline || (Date.now()+TURN_SECONDS*1000);
-    turnTimerInt = setInterval(onlineOppTimerTick, 500);
-  }
-}
-function onlineOppTimerTick(){
-  if(!battle || battle.over || battle.turn !== "ai"){
-    stopTurnTimer(); return;
-  }
-  const el = document.getElementById("turn-timer");
-  const left = Math.max(0, Math.ceil((turnDeadline-Date.now())/1000));
-  if(el){ el.textContent = "⏱ "+left+"s";
-          el.classList.toggle("warn", left<=10); }
-  /* Disconnect/forfeit: opponent silent past deadline + grace. */
-  if(Date.now() > turnDeadline + 90000 &&
-     Date.now() - (onlineState.match.updatedAt||0) > 90000){
-    stopTurnTimer();
-    blog("Opponent disconnected — timeout forfeit. You win.");
-    endBattle("me", "Opponent disconnected — timeout forfeit.");
-    onlineState.recorded = true;
-    pushOnlineState(true, "finished");
-  }
-}
-/* ---- match row sync ---- */
-async function pushOnlineState(force, status){
-  const m = onlineState.match;
-  if(!m || !battle || !battle.online) return false;
-  if(battle.busy && !force) return false;
-  const st = serializeOnlineBattle();
-  const hash = JSON.stringify(st);
-  if(!force && hash === onlineState.lastHash) return true;
-  const nextVer = (m.version||0) + 1;
-  try{
-    const res = await onlineServer(
-      "daily_packs_matches?id=eq."+m.id+"&version=eq."+(m.version||0),
-      { method:"PATCH", body:JSON.stringify({
-          state:st, version:nextVer,
-          status: status || (st.over ? "finished" : "active"),
-          turn: st.turn, winner: st.over
-            ? (st.winner==="a" ? m.playerA : m.playerB) : null,
-          updated_at:new Date().toISOString() }) });
-    if(!res.ok) return false;
-    const rows = await res.json();
-    if(!rows.length){ await pollOnlineMatch(); return false; }
-    m.version = nextVer;
-    m.updatedAt = Date.now();
-    onlineState.lastHash = hash;
-    rtBroadcast({ type:"state", version:nextVer });
-    return true;
-  }catch(e){ return false; }
-}
-async function pollOnlineMatch(){
-  const m = onlineState.match;
-  if(!m) return;
-  try{
-    const res = await onlineServer(
-      "daily_packs_matches?select=*&id=eq."+m.id);
-    if(!res.ok) return;
-    const rows = await res.json();
-    if(!rows.length) return;
-    const row = rows[0];
-    m.updatedAt = new Date(row.updated_at).getTime();
-    if(row.version > (m.version||0) && row.state){
-      m.version = row.version;
-      onlineState.lastHash = JSON.stringify(row.state);
-      applyOnlineState(row.state);
-    }
-  }catch(e){}
-}
-/* Supabase Realtime broadcast (Phoenix WS), fail-soft: polling
-   above is the guarantee, broadcast just makes moves instant. */
-function rtConnect(matchId){
-  try{
-    const ws = new WebSocket("wss://qiiagudrfwpcxfiagycx.supabase.co" +
-      "/realtime/v1/websocket?apikey=" + SUPABASE_ANON_KEY +
-      "&vsn=1.0.0");
-    onlineState.rt = ws;
-    let ref = 1;
-    ws.onopen = ()=>{
-      ws.send(JSON.stringify({ topic:"realtime:match:"+matchId,
-        event:"phx_join", payload:{ config:{ broadcast:{ self:false },
-          presence:{ key:userId } },
-          access_token: session ? session.access_token : SUPABASE_ANON_KEY },
-        ref:String(ref++) }));
-      setInterval(()=>{ if(ws.readyState===1) ws.send(JSON.stringify(
-        { topic:"phoenix", event:"heartbeat", payload:{},
-          ref:String(ref++) })); }, 25000);
-    };
-    ws.onmessage = ev=>{
-      try{
-        const msg = JSON.parse(ev.data);
-        if(msg.event === "broadcast" &&
-           msg.payload && msg.payload.event === "state")
-          pollOnlineMatch();
-      }catch(e){}
-    };
-    ws.onerror = ()=>{};
-  }catch(e){}
-}
-function rtBroadcast(payload){
-  const ws = onlineState.rt, m = onlineState.match;
-  if(!ws || ws.readyState !== 1 || !m) return;
-  try{ ws.send(JSON.stringify({ topic:"realtime:match:"+m.id,
-    event:"broadcast",
-    payload:{ type:"broadcast", event:"state", payload:payload },
-    ref:"99" })); }catch(e){}
-}
-/* ---- match creation / entry ---- */
-function buildInitialOnlineState(aName, aSpec, bName, bSpec){
-  const mkSide = (name, spec)=>{
-    const side = newSide(name, spec, false);
-    drawCards(side, OPENING_HAND);
-    let guard = 0;
-    while(!hasBasicInHand(side) && side.deck.length && guard++ < 20){
-      side.mulligans++;
-      side.deck.push(...side.hand); side.hand = [];
-      shuffle(side.deck);
-      drawCards(side, OPENING_HAND);
-    }
-    const mons = side.hand.filter(i=>i.kind==="monster")
-      .sort((x,y)=>byId[y.cardId].hp-byId[x.cardId].hp);
-    side.active = inPlay(mons[0]);
-    side.hand = side.hand.filter(i=>i!==mons[0]);
-    mons.slice(1,1+BENCH_MAX).forEach(inst=>{
-      side.bench.push(inPlay(inst));
-      side.hand = side.hand.filter(i=>i!==inst);
-    });
-    return side;
-  };
-  const first = Math.random() < 0.5 ? "a" : "b";
-  return { v:1, phase:"play", turn:first, turnCount:0,
-    firstPlayer:first, stadium:null,
-    log:["🌐 Live online battle — "+aName+" vs "+bName+".",
-         "Auto-setup: strongest horror leads. First to "+
-         POINTS_TO_WIN+" points wins. 60 seconds per turn."],
-    over:false, winner:null, pendingPromote:null,
-    turnStarted:false, turnDeadline:null,
-    sides:{ a:serSide(mkSide(aName, aSpec)),
-            b:serSide(mkSide(bName, bSpec)) } };
-}
-async function enterOnlineMatch(row){
-  const mine = row.player_a === userId ? "a" : "b";
-  const oppId = mine==="a" ? row.player_b : row.player_a;
-  let oppName = "Opponent", oppLevel = 1;
-  try{
-    const rows = await fetchProfiles("&user_id=eq."+oppId);
-    if(rows.length){ const e = profileEntry(rows[0]);
-      oppName = e.name; oppLevel = e.level; }
-  }catch(e){}
-  onlineState.match = { id:row.id, mySide:mine,
-    playerA:row.player_a, playerB:row.player_b,
-    version:row.version||0, updatedAt:Date.now(),
-    opp:{ userId:oppId, name:oppName, level:oppLevel } };
-  onlineState.recorded = false;
-  onlineState.queue = false;
-  autoAi = false; /* live PvP: human pilots, no Auto Play */
-  toast("🌐 Live battle vs "+oppName+" — good luck!");
-  trackEvent("battle_played", { result:"online_start",
-    opponent:"profile", opponent_id:oppId });
-  rtConnect(row.id);
-  clearInterval(onlineState.pollInt);
-  clearInterval(onlineState.pushInt);
-  onlineState.pollInt = setInterval(pollOnlineMatch, 1200);
-  onlineState.pushInt = setInterval(()=>{
-    if(battle && battle.online && !battle.over &&
-       (battle.turn==="me" ||
-        battle.onlinePendingPromote===mySideKey()))
-      pushOnlineState(false);
-  }, 800);
-  if(row.state){
-    onlineState.lastHash = JSON.stringify(row.state);
-    applyOnlineState(row.state);
-  }
-}
-/* ---- matchmaking queue: ALL online users, one pool ---- */
-async function joinOnlineQueue(){
-  if(!session || !userId){ toast("Create your profile to battle online"); return; }
-  onlineState.searching = true; showScreen(currentTab);
-  try{
-    await upsertPublicProfile();
-    const deck = myDeckSpecOnline();
-    let res = await onlineServer("daily_packs_match_queue", {
-      method:"POST", body:JSON.stringify({ user_id:userId,
-        battle_name:save.battleName || profileDisplayName() || "Collector",
-        level:pkLevel().lv, deck_snapshot:deck,
-        joined_at:new Date().toISOString() }) });
-    if(!res.ok) throw new Error("queue unavailable");
-    onlineState.queue = true;
-    onlineState.queueSince = Date.now();
-    toast("🌐 Searching the online pool…");
-    pollOnlineQueue();
-  }catch(e){
-    onlineState.searching = false;
-    toast("Online battles aren't live on the server yet — " +
-          "async pool challenge still works");
-    showScreen(currentTab);
-  }
-}
-async function leaveOnlineQueue(){
-  onlineState.queue = false; onlineState.searching = false;
-  try{ await onlineServer(
-    "daily_packs_match_queue?user_id=eq."+userId, { method:"DELETE" });
-  }catch(e){}
-  showScreen(currentTab);
-}
-async function pollOnlineQueue(){
-  if(!onlineState.queue) return;
-  try{
-    /* Already paired by the other player? */
-    let res = await onlineServer("daily_packs_matches?select=*&status=eq.active" +
-      "&or=(player_a.eq."+userId+",player_b.eq."+userId+")" +
-      "&order=updated_at.desc&limit=1");
-    if(res.ok){
-      const rows = await res.json();
-      if(rows.length &&
-         Date.now()-new Date(rows[0].updated_at).getTime() < 180000){
-        await leaveOnlineQueueSilent();
-        enterOnlineMatch(rows[0]);
-        return;
-      }
-    }
-    /* Pair with closest-level waiting player. */
-    res = await onlineServer("daily_packs_match_queue?select=*" +
-      "&user_id=neq."+userId+"&order=joined_at.asc&limit=20");
-    if(res.ok){
-      const waiting = await res.json();
-      const fresh = waiting.filter(r=>
-        Date.now()-new Date(r.joined_at).getTime() < 180000);
-      if(fresh.length){
-        const myLv = pkLevel().lv;
-        fresh.sort((x,y)=>Math.abs((x.level||1)-myLv)-
-                           Math.abs((y.level||1)-myLv));
-        const opp = fresh[0];
-        const state = buildInitialOnlineState(
-          save.battleName || profileDisplayName() || "Collector",
-          myDeckSpecOnline(),
-          opp.battle_name || "Opponent",
-          specFromSnapshot(opp.deck_snapshot, opp.battle_name));
-        const created = await onlineServer("daily_packs_matches", {
-          method:"POST", body:JSON.stringify({
-            player_a:userId, player_b:opp.user_id, status:"active",
-            state:state, version:1, turn:state.turn }) });
-        if(created.ok){
-          const rows = await created.json();
-          await onlineServer("daily_packs_match_queue?user_id=in.("+
-            userId+","+opp.user_id+")", { method:"DELETE" });
-          onlineState.queue = false; onlineState.searching = false;
-          enterOnlineMatch(rows[0]);
-          return;
-        }
-      }
-    }
-  }catch(e){}
-  if(onlineState.queue){
-    if(Date.now()-onlineState.queueSince > 120000){
-      await leaveOnlineQueue();
-      toast("Nobody online right now — challenge a pool player's " +
-            "deck async, or battle a BOT");
-      return;
-    }
-    setTimeout(pollOnlineQueue, 2000);
-    if(currentTab==="battle" && !battle) showScreen("battle");
-  }
-}
-async function leaveOnlineQueueSilent(){
-  onlineState.queue = false; onlineState.searching = false;
-  try{ await onlineServer(
-    "daily_packs_match_queue?user_id=eq."+userId, { method:"DELETE" });
-  }catch(e){}
-}
-/* ---- direct live challenge ---- */
-async function challengeOnline(f){
-  if(!session || !userId){ toast("Create your profile to battle online"); return; }
-  if(!isOnlineNow(f)){
-    toast(f.name+" isn't online right now — async challenge instead");
-    challengeFriend(f); return;
-  }
-  try{
-    await upsertPublicProfile();
-    const res = await onlineServer("daily_packs_matches", {
-      method:"POST", body:JSON.stringify({
-        player_a:userId, player_b:f.userId, status:"challenged",
-        state:{ meta:{ aName:save.battleName||profileDisplayName()||"Collector",
-                       aDeck:myDeckSpecOnline(),
-                       bName:f.name, bDeck:f.deckSnapshot || null } },
-        version:0 }) });
-    if(!res.ok) throw new Error("unavailable");
-    const rows = await res.json();
-    toast("🌐 Live challenge sent to "+f.name+" — waiting for accept…");
-    watchChallenge(rows[0].id);
-  }catch(e){
-    toast("Online battles aren't live on the server yet — " +
-          "async challenge instead");
-    challengeFriend(f);
-  }
-}
-async function watchChallenge(id){
-  for(let i=0;i<45;i++){
-    await sleep(2000);
-    try{
-      const res = await onlineServer(
-        "daily_packs_matches?select=*&id=eq."+id);
-      if(!res.ok) continue;
-      const rows = await res.json();
-      if(!rows.length) return;
-      if(rows[0].status === "active"){ enterOnlineMatch(rows[0]); return; }
-      if(rows[0].status === "declined"){
-        toast("Challenge declined"); return; }
-    }catch(e){}
-  }
-  toast("Challenge timed out — they may have stepped away");
-}
-async function pollIncomingChallenges(){
-  if(!session || !userId || onlineState.match) return;
-  try{
-    const res = await onlineServer("daily_packs_matches?select=*" +
-      "&status=eq.challenged&player_b=eq."+userId+
-      "&order=created_at.desc&limit=3");
-    if(!res.ok) return;
-    const rows = await res.json();
-    const fresh = rows.filter(r=>
-      Date.now()-new Date(r.created_at).getTime() < 120000);
-    const isNew = fresh.some(r=>
-      !onlineState.incoming.some(x=>x.id===r.id));
-    onlineState.incoming = fresh;
-    if(isNew && fresh.length){
-      const meta = fresh[0].state && fresh[0].state.meta;
-      toast("🌐 "+((meta&&meta.aName)||"A player")+
-            " challenged you to a LIVE battle — answer in Friends/Battle");
-      if(currentTab==="friends" || currentTab==="battle")
-        showScreen(currentTab);
-    }
-  }catch(e){}
-}
-setInterval(pollIncomingChallenges, 6000);
-async function answerOnlineChallenge(id, accept){
-  const row = onlineState.incoming.find(r=>r.id===id);
-  if(!row) return;
-  onlineState.incoming = onlineState.incoming.filter(r=>r.id!==id);
-  if(!accept){
-    await onlineServer("daily_packs_matches?id=eq."+id,
-      { method:"PATCH", body:JSON.stringify({ status:"declined" }) });
-    showScreen(currentTab); return;
-  }
-  const meta = (row.state && row.state.meta) || {};
-  const state = buildInitialOnlineState(
-    meta.aName || "Opponent", specFromSnapshot(meta.aDeck, meta.aName),
-    save.battleName || profileDisplayName() || "Collector",
-    myDeckSpecOnline());
-  const res = await onlineServer(
-    "daily_packs_matches?id=eq."+id+"&status=eq.challenged",
-    { method:"PATCH", body:JSON.stringify({ status:"active",
-        state:state, version:1, turn:state.turn,
-        updated_at:new Date().toISOString() }) });
-  if(res.ok){
-    const rows = await res.json();
-    if(rows.length){ enterOnlineMatch(rows[0]); return; }
-  }
-  toast("Challenge expired");
-  showScreen(currentTab);
-}
-function incomingChallengesHtml(){
-  if(!onlineState.incoming.length) return "";
-  return '<div class="panel" style="margin:0 14px 14px;border-color:#7CFC00">' +
-    '<h3 class="gothic">🌐 LIVE CHALLENGE</h3>' +
-    onlineState.incoming.map(r=>{
-      const meta = (r.state && r.state.meta) || {};
-      return '<div class="db-row"><div class="d-main">' +
-        '<div class="d-name">'+esc(meta.aName||"A player")+'</div>' +
-        '<div class="d-sub">wants a live online battle now</div></div>' +
-        '<button class="btn-solid" data-online-accept="'+r.id+'">Accept</button>' +
-        '<button class="btn-ghost" data-online-decline="'+r.id+'">Decline</button>' +
-        '</div>';
-    }).join("") + '</div>';
-}
-function bindOnlineButtons(root){
-  root.querySelectorAll("[data-online-accept]").forEach(el=>
-    el.addEventListener("click", ()=>
-      answerOnlineChallenge(el.dataset.onlineAccept, true)));
-  root.querySelectorAll("[data-online-decline]").forEach(el=>
-    el.addEventListener("click", ()=>
-      answerOnlineChallenge(el.dataset.onlineDecline, false)));
-  root.querySelectorAll("[data-online-challenge]").forEach(el=>
-    el.addEventListener("click", ()=>{
-      const all = (friendsState.pool||[]).concat(
-        friendsState.results||[], save.friendsCache.friends||[]);
-      const f = all.find(x=>x.userId===el.dataset.onlineChallenge);
-      if(f) challengeOnline(f);
-    }));
-  const join = document.getElementById("online-queue-join");
-  if(join) join.addEventListener("click", joinOnlineQueue);
-  const leave = document.getElementById("online-queue-leave");
-  if(leave) leave.addEventListener("click", leaveOnlineQueue);
-}
-function onlinePanelHtml(){
-  const onlineCount = (friendsState.pool||[]).filter(isOnlineNow).length;
-  let html = '<h2 class="sec gothic">🌐 BATTLE ONLINE — LIVE PvP</h2>' +
-    '<div class="panel" style="margin:0 14px">' +
-    '<p style="color:var(--muted);line-height:1.55;margin-top:0">' +
-    'All players, one pool, every platform. Queue up and get paired ' +
-    'with whoever is online now, or challenge an online friend ' +
-    'directly. Live turn-based battle, 60 seconds per turn.' +
-    (onlineCount ? ' <b style="color:#7CFC00">'+onlineCount+
-      ' player'+(onlineCount===1?"":"s")+' online now.</b>' : '') +
-    '</p>';
-  if(onlineState.queue)
-    html += '<p style="color:#7CFC00">Searching the online pool… ' +
-      'stay on this screen.</p>' +
-      '<button class="btn-ghost" id="online-queue-leave">Cancel search</button>';
-  else
-    html += '<button class="btn-solid" id="online-queue-join">' +
-      '🌐 Battle Online — find opponent</button>';
-  html += '<p style="color:var(--muted);font-size:13px;line-height:1.5">' +
-    'Nobody online? Challenge a pool player\'s deck async below, ' +
-    'or battle a BOT.</p></div>';
-  return html;
-}
-/* Online hooks into shared engine: pending-promote state and
-   turn-start flag ride the shared state; endBattle pushes final. */
-const _handleKO = handleKO;
-handleKO = async function(defKey, atkKey){
-  if(battle && battle.online && defKey === "ai" &&
-     battle.ai.active && battle.ai.active.damage >= monHp(battle.ai.active) &&
-     battle.ai.bench.length && battle.me.points + 1 < POINTS_TO_WIN){
-    /* Opponent promotes on THEIR client. */
-    const mon = battle.ai.active;
-    blog(mon.card.name+" is Knocked Out!");
-    battle.ai.discard.push(mon.inst);
-    mon.energy.forEach(t=>battle.ai.discard.push(
-      { uid:uidSeq++, kind:"energy", energyType:t }));
-    battle.ai.active = null;
-    const take = prizeValue(mon.card);
-    battle.me.points += take;
-    blog(battle.me.name+" scores "+take+" point"+(take===1?"":"s")+
-         " — "+battle.me.points+"/"+POINTS_TO_WIN+".");
-    if(checkWinByPoints("me")) return true;
-    battle.onlinePendingPromote = oppSideKey();
-    blog("Waiting for "+battle.ai.name+" to promote…");
-    showScreen("battle");
-    await pushOnlineState(true);
-    await new Promise(r=>{ battle.promoteResolve = r; });
-    return true;
-  }
-  return _handleKO(defKey, atkKey);
-};
-const _finishTurn = finishTurn;
-finishTurn = async function(key){
-  if(battle && battle.online){
-    battle.onlineTurnStarted = false;
-    await _finishTurn(key);
-    /* beginTurn(foe) already ran locally for display; canonical
-       state must NOT include foe's draw/Energy twice — foe client
-       re-runs beginTurn. Roll back: mark turnStarted false and
-       let foe apply+begin. Our local copy is replaced on next poll. */
-    battle.onlineTurnStarted = false;
-    await pushOnlineState(true);
-    return;
-  }
-  return _finishTurn(key);
-};
-const _beginTurn = beginTurn;
-beginTurn = function(key){
-  if(battle && battle.online && key === "ai"){
-    /* Opponent's draw/Energy/timer run on THEIR client when they
-       apply this state (turnStarted=false). Locally just hand the
-       turn over for display — no double draw. */
-    battle.turn = "ai";
-    battle.ui = { selHand:-1, mode:null };
-    battle.onlineTurnStarted = false;
-    showScreen("battle");
-    stopTurnTimer();
-    turnTimerKey = "ai";
-    turnDeadline = Date.now() + TURN_SECONDS*1000;
-    turnTimerInt = setInterval(onlineOppTimerTick, 500);
-    return;
-  }
-  _beginTurn(key);
-  if(battle && battle.online && key === "me")
-    battle.onlineTurnStarted = true;
-};
-const _endBattleOnline = endBattle;
-endBattle = function(winnerKey, reason){
-  const wasOnline = battle && battle.online && !battle.over;
-  _endBattleOnline(winnerKey, reason);
-  if(wasOnline && battle && battle.over){
-    onlineState.recorded = true;
-    pushOnlineState(true, "finished");
-  }
-};
-
 ensureAdminCollection();
 showScreen("home");
 showLoadingScreen(900);
@@ -11431,14 +10752,7 @@ window.__YULE_TEST__ = {
   trackEvent:trackEvent, eventQueue:eventQueue, flushEvents:flushEvents,
   normalizeSave:normalizeSave, mergeSaves:typeof mergeSaves==="function"?mergeSaves:null,
   freshSave:freshSave, drawPack:typeof drawPack==="function"?drawPack:null,
-  startRip:startRip, buyPack:buyPack, isAdmin:isAdmin,
-  online:{ joinQueue:joinOnlineQueue, leaveQueue:leaveOnlineQueue,
-    challenge:challengeOnline, answer:answerOnlineChallenge,
-    state:()=>onlineState, isOnlineNow:isOnlineNow,
-    serialize:serializeOnlineBattle, apply:applyOnlineState,
-    push:pushOnlineState, poll:pollOnlineMatch,
-    buildInitial:buildInitialOnlineState, enter:enterOnlineMatch,
-    setBattle:b=>{ battle=b; }, getBattle:()=>battle }
+  startRip:startRip, buyPack:buyPack, isAdmin:isAdmin
 };
 </script>
 </body>
