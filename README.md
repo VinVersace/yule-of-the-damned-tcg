@@ -6,6 +6,21 @@
 
 Yule of the Damned TCG is an **18+ horror Christmas trading card game** by **Vin Versace**. Rip packs, collect the damned, and battle mutated horrors in fast, simple Pocket-style battles. Santa is not coming to save you. He is the chase card.
 
+## 🔥 UPDATE v2.2.3 — Damned Gold shop, profiles & friends pool
+
+This is an **update to the existing game** (previous release: v2.2.2). Your collection and save carry over — just install/play the new version.
+
+- 🪙 **Damned Gold shop** — gold packages, limited-time deals and a Gold + Accessories bundle. Gold buys packs, accessories, Chase Vault cards and more.
+- 🔒 **Purchase-only locked accessories** — premium sleeves, coins, card backs and playmats with radioactive green edging, locked until bought.
+- 👤 **Player profiles** — sign in with Google, email, or agree to a guest profile. Profiles, gamesaves and card libraries save to the Versace server.
+- 🤝 **Friends pool** — find players by name or friend code, send friend requests, and challenge anyone in the pool to battle anytime.
+- ⏱️ **60-second battle turn timer**, AI auto play, and gameplay slowed 25% so battles breathe.
+- 💾 **Save compatibility everywhere** — same profile and save across TapTap, itch.io, GitHub and web, old versions included.
+- 🎆 **New Year Cheer booster drops midnight Jan 1, 2027** — 50 new horror cards + 4 Prismatic Chase cards.
+- 💳 **Stripe purchases auto-deliver** in-game.
+
+**📥 Get the update:** [Yule of the Damned TCG — UPDATE v2.2.3 (Android APK)](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.3)
+
 ## 🔥 UPDATE v2.2.2 — NEW YEAR CHEER has dropped
 
 This is an **update to the existing game** (previous release: v2.0.0). Your collection and save carry over — just install/play the new version.
@@ -25,7 +40,7 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 
 - **iPhone / web (instant play):** https://vinversace.github.io/yule-of-the-damned-tcg/
   - iPhone install: open in Safari → Share → **Add to Home Screen**
-- **Android APK (UPDATE v2.2.2):** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.2
+- **Android APK (UPDATE v2.2.3):** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.3
 
 ## 🎬 Watch
 
