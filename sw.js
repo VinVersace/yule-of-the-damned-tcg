@@ -1,6 +1,6 @@
 /* Yule of the Damned TCG — offline shell for home-screen install.
    Bump CACHE_VERSION whenever the game ships an update. */
-const CACHE_VERSION = "yule-of-the-damned-v1.4.2";
+const CACHE_VERSION = "yule-of-the-damned-v2.2.2";
 const SHELL = [
   ".",
   "index.html",
@@ -11,6 +11,7 @@ const SHELL = [
   "assets-yule/logo.webp",
   "assets-yule/hero.webp",
   "assets-yule/pack.webp",
+  "assets-yule/pack-newyear.webp",
   "assets-yule/back-1.webp",
   "assets-yule/back-2.webp",
   "assets-yule/back-3.webp",
@@ -29,7 +30,12 @@ const SHELL = [
   "assets-mutagen/pack-genesis.webp",
   "assets-mutagen/pack-apex.webp",
   "assets-mutagen/pack-godsofgold.webp",
-  "assets-mutagen/pack-nuke.webp"
+  "assets-mutagen/pack-nuke.webp",
+  "assets-yule/energy-ice.webp",
+  "assets-yule/energy-blood.webp",
+  "assets-yule/energy-spirit.webp",
+  "assets-yule/energy-holly.webp",
+  "assets-yule/energy-coal.webp"
 ];
 
 self.addEventListener("install", event => {
