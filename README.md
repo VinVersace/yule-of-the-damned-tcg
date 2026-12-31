@@ -2,6 +2,13 @@
 
 ![Yule of the Damned TCG](docs/images/banner.jpg)
 
+## 🪐 GALAXIES — DROPPING SOON
+
+![GALAXIES pack, ETB, playmat, sleeves and token — dropping soon](docs/images/galaxies-truecolor-hero-dropping-soon.jpg)
+
+![All 90 GALAXIES 1st Edition cards — dropping soon](docs/images/galaxies-truecolor-montage-dropping-soon.jpg)
+
+
 **Santa has gone full horror — and the naughty list just became a card game.**
 
 Yule of the Damned TCG is an **all-ages horror Christmas trading card game** (parental guidance recommended due to the horror graphics on the cards) by **Vin Versace**. Rip packs, collect the damned, and battle mutated horrors in fast, simple Pocket-style battles. Santa is not coming to save you. He is the chase card.
