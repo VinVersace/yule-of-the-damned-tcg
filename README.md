@@ -8,10 +8,13 @@
 
 ![All 90 GALAXIES 1st Edition cards — dropping soon](docs/images/galaxies-truecolor-montage-dropping-soon.jpg)
 
+## 🎬 GALAXIES + DAMNED HARVEST commercials — DROPPING SOON Jan 7
+Watch all 4 TV commercials and scan the QR to download and play now: [GALAXIES #1](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/GALAXIES-commercial-1.mp4) · [GALAXIES #2](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/GALAXIES-commercial-2.mp4) · [DAMNED HARVEST #1](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/DAMNED-HARVEST-commercial-1.mp4) · [DAMNED HARVEST #2](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/DAMNED-HARVEST-commercial-2.mp4)
+Find the game on itch.io, TapTap, GitHub and Web PWA. #MutagenTCG #YuleOfTheDamnedTCG #GALAXIES #DamnedHarvest — DAMNED HARVEST limited promo Jan 7–Feb 6, digital cards only.
 
 **Santa has gone full horror — and the naughty list just became a card game.**
 
-Yule of the Damned TCG is an **all-ages horror Christmas trading card game** (parental guidance recommended due to the horror graphics on the cards) by **Vin Versace**. Rip packs, collect the damned, and battle mutated horrors in fast, simple Pocket-style battles. Santa is not coming to save you. He is the chase card.
+Yule of the Damned TCG is a **horror Christmas trading card game** by **Vin Versace**. Rip packs, collect the damned, and battle mutated horrors in fast, simple Pocket-style battles. Santa is not coming to save you. He is the chase card.
 
 ## 🔥 BIG UPDATE v2.2.6 — ONLINE PvP IS HERE
 
