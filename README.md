@@ -4,7 +4,7 @@
 
 **Santa has gone full horror — and the naughty list just became a card game.**
 
-Yule of the Damned TCG is an **18+ horror Christmas trading card game** by **Vin Versace**. Rip packs, collect the damned, and battle mutated horrors in fast, simple Pocket-style battles. Santa is not coming to save you. He is the chase card.
+Yule of the Damned TCG is an **all-ages horror Christmas trading card game** (parental guidance recommended due to the horror graphics on the cards) by **Vin Versace**. Rip packs, collect the damned, and battle mutated horrors in fast, simple Pocket-style battles. Santa is not coming to save you. He is the chase card.
 
 ## 🔥 BIG UPDATE v2.2.6 — ONLINE PvP IS HERE
 
@@ -90,9 +90,9 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 |---|---|
 | ![3-star matches](docs/images/stars.jpg) | ![Friends](docs/images/friends.jpg) |
 
-## 🔞 18+ ONLY
+## 🎄 All Ages Welcome — Parental Guidance Recommended
 
-Horror themes, mutated monsters, nightmare Christmas. Adults only.
+Horror themes, mutated monsters, nightmare Christmas. Everyone can play — parental guidance is recommended due to the horror graphics on the cards.
 
 ## 📬 Support
 
