@@ -230,6 +230,16 @@
  padding:3px 10px;border-radius:99px}
 .setup-tag.bench{background:#38bdf8}
 
+
+/* v3.0 epic FX */
+.fx-particle{position:fixed;z-index:200;pointer-events:none;border-radius:50%;will-change:transform,opacity}
+@keyframes fx-particle-fly{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+.pk-rarity-glow{animation:pk-glow 1.2s ease-in-out infinite alternate}
+@keyframes pk-glow{from{filter:drop-shadow(0 0 12px rgba(255,210,62,.7))}to{filter:drop-shadow(0 0 34px rgba(255,36,56,.95))}}
+body.fx-flash{animation:fx-bodyflash .45s ease-out}
+@keyframes fx-bodyflash{0%{filter:brightness(1.7)}100%{filter:brightness(1)}}
+.music-vol{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--muted);font-size:13px}
+.music-vol input{flex:1;accent-color:#ffd23e}
 </style>
 <style>
   :root{
@@ -1692,7 +1702,7 @@ const MUTAGEN_PER_DAY = 10;                          // old daily rate (pre-anch
 const DROP_WINDOW_MS = 6 * 60 * 60 * 1000;           // 6-hour drop/claim windows
 const MUTAGEN_PER_WINDOW = 10;
 const MUTAGEN_DROP_ANCHOR_UTC = Date.UTC(2026, 11, 31); // 2026-12-31T00:00:00Z
-const GAME_VERSION = "2.2.6";
+const GAME_VERSION = "3.0.0";
 function mutagenDayNumber(nowMs){
   const d = new Date(nowMs || Date.now());
   const utcMid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -1790,20 +1800,20 @@ const PACK_TYPES = [
     desc:"All 80 Trainer cards." },
   { key:"mutations", premium:true, name:"Mutations Booster Pack", price:900, battleWeight:10,
     cover:"assets-mutagen/pack-mutations.webp",
-    desc:"Mutants, horrors & the 4 Mutations cards. 900 coins or $3.99 CAD." },
+    desc:"Mutants, horrors & the 4 Mutations cards. 900 coins or $3.99 USD." },
   { key:"godsofgold", premium:true, name:"God's of Gold", price:900, battleWeight:6,
     cover:"assets-mutagen/pack-godsofgold.webp",
-    desc:"All holofoil & chase — can't go wrong. 900 coins or $3.99 CAD." },
+    desc:"All holofoil & chase — can't go wrong. 900 coins or $3.99 USD." },
   { key:"nuke", premium:true, name:"\"Nuke\" Booster Pack", price:900, battleWeight:4,
     cover:"assets-mutagen/pack-nuke.webp",
-    desc:"MUT-02 · Mutated Alpha · 85 cards · once in a lifetime. 900 coins or $3.99 CAD." }
+    desc:"MUT-02 · Mutated Alpha · 85 cards · once in a lifetime. 900 coins or $3.99 USD." }
 ];
 const packByKey = {};
 PACK_TYPES.forEach(p => { packByKey[p.key] = p; });
 /* ============================================================
    DAMNED PASS subscription (v2.1.0, Vin Dec 25): 1-month
    subscription priced like Pokémon TCG Pocket's Premium Pass
-   (US$9.99 / CA$13.99 per month, verified Dec 25 2026).
+   ($9.99 USD per month — Pocket parity, Vin Dec 30 USD law).
    Benefits: +1 free pack daily, 30% off coin prices (packs
    except the three 900-coin premium packs, cards, AI deals),
    Apex subscriber-only pack, 1 free holo-chase card monthly,
@@ -1812,22 +1822,21 @@ PACK_TYPES.forEach(p => { packByKey[p.key] = p; });
    (ms timestamp) in the save blob -> Versace server profile;
    merge keeps the later expiry. Checkout: Stripe payment
    link (recurring) — paste URL into SUB_CHECKOUT_URL once
-   created Dec 30 (CA$13.99/month, plink_1UsO1VDo5bmxIQdnW9CitCDY).
+   USD link v3.0.
    v2.2.1: Stripe webhook -> daily_packs_entitlements -> in-game
    claim grants packs / extends subUntil automatically. */
-const SUB_PRICE_CAD = "CA$13.99";
-const SUB_PRICE_USD = "US$9.99";
+const SUB_PRICE_USD = "$9.99 USD";
 const SUB_DISCOUNT = 0.30;
-const SUB_CHECKOUT_URL = "https://buy.stripe.com/6oU6oH7vz9pg0mUebe4400Y";
+const SUB_CHECKOUT_URL = "https://buy.stripe.com/00w3cvbLPcBs4Da2sw4401o";
 /* Premium packs (Vin, Dec 30): Mutations / God's of Gold / Nuke
    cost 900 coins flat for every non-admin user — subscribers
    included, no Damned Pass discount on these three — or
-   $3.99 CAD via Stripe. Apex stays subscriber-only (120 coins,
+   $3.99 USD via Stripe. Apex stays subscriber-only (120 coins,
    discount applies). Admin opens all premium packs free. */
 const STRIPE_PACK_LINKS = {
-  godsofgold: "https://buy.stripe.com/8x228r2bfatk2v29UY4400V",
-  nuke: "https://buy.stripe.com/00w00j037atkedK1os4400W",
-  mutations: "https://buy.stripe.com/cNi3cv7vzcBs1qY4AE4400X"
+  godsofgold: "https://buy.stripe.com/5kQeVd17beJAc5C6IM4401l",
+  nuke: "https://buy.stripe.com/7sYcN517b7h80mU5EI4401m",
+  mutations: "https://buy.stripe.com/8x27sLg25atkedK2sw4401n"
 };
 
 /* ============================================================
@@ -1840,58 +1849,58 @@ const STRIPE_PACK_LINKS = {
    or battles. Gold buys packs, Chase Vault singles, marketplace
    cards, accessories and timer-skip items. Conversion anchor:
    1 gold = 60 coins (premium pack 900 coins = 15 gold, in line
-   with its $3.99 CAD price). Coins keep working exactly as
+   with its $3.99 USD price). Coins keep working exactly as
    before — gold is an additional currency, not a replacement.
    Purchase-only items (gold accessories, bundle exclusives,
    Damned Pass sleeves, Apex pack) stay visibly LOCKED until
    bought/subscribed; admin (Vin) always has full access. */
 const GOLD_PER_COIN = 60;
-const GOLD_PACK_PRICES = { yule:2, newyear:4, mutagen:2, genesis:2,
-  apex:2, skills:3, mutations:15, godsofgold:15, nuke:15 };
+const GOLD_PACK_PRICES = { yule:6, newyear:6, mutagen:6, genesis:6,
+  apex:6, skills:6, mutations:15, godsofgold:15, nuke:15 };
 const GOLD_DAILY_SKIP_CAP = 60;   // max gold/day on timer skips
 const GOLD_DEAL_END_28 = Date.UTC(2027, 0, 27, 6, 0, 0);  // 28-day deals
 const GOLD_DEAL_END_21 = Date.UTC(2027, 0, 20, 6, 0, 0);  // 21-day sale
 const GOLD_PACKAGES = [
-  { key:"gold-super-deal", kind:"deal", gold:5, bonus:55, cad:"$1.39",
+  { key:"gold-super-deal", kind:"deal", gold:5, bonus:55, usd:"$0.99",
     name:"Damned Gold ×5 Super Deal + 55 Bonus Gold", art:"assets-yule/prod-super-deal.webp",
     endsAt:GOLD_DEAL_END_28,
-    url:"https://buy.stripe.com/14A3cv17b7h87Pm6IM4400Z" },
-  { key:"gold-jump-start", kind:"deal", gold:35, bonus:25, cad:"$9.99",
+    url:"https://buy.stripe.com/14AeVd2bf590edK0ko4401a" },
+  { key:"gold-jump-start", kind:"deal", gold:35, bonus:25, usd:"$7.99",
     name:"New Booster Pack Jump Start! Damned Gold ×35 + 25 Bonus", art:"assets-yule/prod-jump-start.webp",
     endsAt:GOLD_DEAL_END_28,
-    url:"https://buy.stripe.com/5kQfZheY17h86Li9UY44010" },
-  { key:"gold-damned-days-100", kind:"deal", gold:100, bonus:80, cad:"$27.99",
+    url:"https://buy.stripe.com/14A28r17b9pg5He7MQ4401b" },
+  { key:"gold-damned-days-100", kind:"deal", gold:100, bonus:80, usd:"$19.99",
     name:"Damned Days Sale: Damned Gold ×100 + 80 Bonus", art:"assets-yule/prod-damned-days-100.webp",
     endsAt:GOLD_DEAL_END_21,
-    url:"https://buy.stripe.com/dRm6oHbLPcBs9Xu2sw44011" },
-  { key:"gold-damned-days-200", kind:"deal", gold:200, bonus:160, cad:"$54.99",
+    url:"https://buy.stripe.com/eVqeVd17b7h8c5C0ko4401c" },
+  { key:"gold-damned-days-200", kind:"deal", gold:200, bonus:160, usd:"$39.99",
     name:"Damned Days Sale: Damned Gold ×200 + 160 Bonus", art:"assets-yule/prod-damned-days-200.webp",
     endsAt:GOLD_DEAL_END_21,
-    url:"https://buy.stripe.com/cNi7sL9DHeJA9Xuc3644012" },
-  { key:"gold-accessories-bundle", kind:"bundle", gold:115, bonus:5, cad:"$31.99",
+    url:"https://buy.stripe.com/7sY4gzg251WO3z67MQ4401d" },
+  { key:"gold-accessories-bundle", kind:"bundle", gold:115, bonus:5, usd:"$22.99",
     name:"Damned Gold ×115 + Accessories Bundle", art:"assets-yule/prod-bundle.webp",
     endsAt:GOLD_DEAL_END_28,
     accessories:["coin-krampus-gold","prismatic-cheer"],
     packs:{ newyear:2 },
-    url:"https://buy.stripe.com/00w9ATcPT6d47Pm0ko44013" },
-  { key:"gold-5", kind:"tier", gold:5, bonus:0, cad:"$1.39",
+    url:"https://buy.stripe.com/7sYfZhbLP8lcglS2sw4401e" },
+  { key:"gold-5", kind:"tier", gold:5, bonus:0, usd:"$0.99",
     name:"Damned Gold ×5", art:"assets-yule/prod-gold-5.webp",
-    url:"https://buy.stripe.com/6oU9AT9DH6d4b1y8QU44014" },
-  { key:"gold-25", kind:"tier", gold:25, bonus:1, cad:"$6.99",
+    url:"https://buy.stripe.com/9B69AT2bfgRIc5CaZ24401f" },
+  { key:"gold-25", kind:"tier", gold:25, bonus:1, usd:"$4.99",
     name:"Damned Gold ×25", art:"assets-yule/prod-gold-25.webp",
-    url:"https://buy.stripe.com/dRmdR95nrdFwd9G1os44015" },
-  { key:"gold-50", kind:"tier", gold:50, bonus:7, cad:"$13.99",
+    url:"https://buy.stripe.com/3cI00jcPTfNE8TqaZ24401g" },
+  { key:"gold-50", kind:"tier", gold:50, bonus:7, usd:"$9.99",
     name:"Damned Gold ×50", art:"assets-yule/prod-gold-50.webp",
-    url:"https://buy.stripe.com/5kQcN59DHgRI7Pm6IM44016" },
-  { key:"gold-100", kind:"tier", gold:100, bonus:20, cad:"$27.99",
+    url:"https://buy.stripe.com/28EdR92bfatk2v2d7a4401h" },
+  { key:"gold-100", kind:"tier", gold:100, bonus:20, usd:"$19.99",
     name:"Damned Gold ×100", art:"assets-yule/prod-gold-100.webp",
-    url:"https://buy.stripe.com/28E00j9DH0SK1qY3wA44017" },
-  { key:"gold-200", kind:"tier", gold:200, bonus:50, cad:"$54.99",
+    url:"https://buy.stripe.com/00waEXeY1bxo8Tqd7a4401i" },
+  { key:"gold-200", kind:"tier", gold:200, bonus:50, usd:"$39.99",
     name:"Damned Gold ×200", art:"assets-yule/prod-gold-200.webp",
-    url:"https://buy.stripe.com/bJe6oHcPTatk6Li8QU44018" },
-  { key:"gold-500", kind:"tier", gold:500, bonus:190, cad:"$139.99",
+    url:"https://buy.stripe.com/5kQ4gzdTX9pgb1y7MQ4401j" },
+  { key:"gold-500", kind:"tier", gold:500, bonus:190, usd:"$99.99",
     name:"Damned Gold ×500", art:"assets-yule/prod-gold-500.webp",
-    url:"https://buy.stripe.com/6oU3cv8zDeJAglSd7a44019" }
+    url:"https://buy.stripe.com/aFafZheY130S1qY3wA4401k" }
 ];
 const goldPackageByKey = {};
 GOLD_PACKAGES.forEach(p => { goldPackageByKey[p.key] = p; });
@@ -4045,7 +4054,7 @@ function startAnalyticsSession(){
   analyticsSessionId = (crypto.randomUUID ? crypto.randomUUID() :
     "s-" + Date.now() + "-" + Math.floor(Math.random()*1e9));
   analyticsSessionStart = Date.now();
-  trackEvent("session_start", { version:"2.2.6",
+  trackEvent("session_start", { version:"3.0.0",
     platform: location.protocol === "file:" ? "android" : "web" });
 }
 function endAnalyticsSession(){
@@ -4058,6 +4067,39 @@ document.addEventListener("visibilitychange", ()=>{
   if(document.hidden) endAnalyticsSession();
 });
 
+
+/* ---------- agreements gate (v3.0 scope, Vin Dec 30) ---------- */
+const AGREEMENTS_KEY="yule_agreements_dont_show_v1";
+let agreedThisOpen=false;
+function agreementsAccepted(){ try{return localStorage.getItem(AGREEMENTS_KEY)==="1";}catch(e){return false;} }
+function showAgreementsGate(onAgree){
+  if(agreementsAccepted()||agreedThisOpen){ onAgree(); return; }
+  const ov=document.createElement("div"); ov.id="profile-gate";
+  ov.innerHTML='<div class="pg-card"><h1>Agreements</h1>'+
+  '<p><strong>18+ only.</strong> Yule of the Damned TCG is a horror card game for adults.</p>'+
+  '<h2>Main server — North America / Americas</h2>'+
+  '<p>On every platform, this game saves to the main Versace server in Canada (North America). Your <strong>game save data, player profile data, trade data, and collection data</strong> are stored on that server so your account follows you across Android, web, itch.io and TapTap.</p>'+
+  '<p>Player profiles are accessed worldwide from that main server — other players anywhere can find your profile by name or friend code, send friend requests, and challenge you. MUTAGEN TCG and Yule of the Damned TCG share the same main server and profile pool.</p>'+
+  '<h2>Online play &amp; trades</h2>'+
+  '<p>Online PvP, friends, lobby and trade offers use your profile name, deck and collection snapshot. Trade offers are recorded on the server; cards move only when a trade completes.</p>'+
+  '<h2>Purchases</h2>'+
+  '<p>Optional purchases (Damned Gold, packs, Damned Pass) are processed by Stripe and delivered to your profile on the main server. Gold is purchase-only.</p>'+
+  '<h2>Content disclosure</h2>'+
+  '<p>Bot battles are against clearly labelled bots, and marketplace selling involves automated offers. Everything else is real players.</p>'+
+  '<label style="display:flex;gap:10px;align-items:center;font-size:14px;letter-spacing:0;text-transform:none"><input type="checkbox" id="agree-dont-show" style="width:auto"> Don\'t show again</label>'+
+  '<button id="agree-yes">I agree — play</button>'+
+  '<button class="pg-alt" id="agree-no">I do not agree</button>'+
+  '<div class="pg-err" id="agree-err"></div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("#agree-yes").onclick=()=>{
+    if(ov.querySelector("#agree-dont-show").checked){ try{localStorage.setItem(AGREEMENTS_KEY,"1");}catch(e){} }
+    agreedThisOpen=true; ov.remove(); onAgree();
+  };
+  ov.querySelector("#agree-no").onclick=()=>{
+    ov.querySelector("#agree-err").textContent="You must agree to play. Close the app to exit.";
+  };
+}
+
 /* ---------- profile gate UI ---------- */
 let profileGateMode = "choose";   // choose | create | signin
 function hideProfileGate(){
@@ -4065,6 +4107,7 @@ function hideProfileGate(){
   if(el) el.remove();
 }
 function ensureProfileGate(){
+  if(!agreementsAccepted() && !agreedThisOpen && !document.getElementById('agree-yes')){ showAgreementsGate(()=>ensureProfileGate()); return false; }
   if(session || playerProfile){
     hideProfileGate();
     if(session && userId){ recordSessionProfile(); }
@@ -5027,7 +5070,7 @@ function packCellHtml(pack){
     '<div class="p-sub">'+esc(pack.desc)+'<br>'+
       (n+" in your stash")+' · '+
       (packPrice(pack) === 0 ? '<b style="color:#ffd23e">FREE (admin)</b>'
-        : STRIPE_PACK_LINKS[pack.key] ? pack.price+' coins · $3.99 CAD'
+        : STRIPE_PACK_LINKS[pack.key] ? pack.price+' coins · $3.99 USD'
         : priceHtml(pack.price)+' coins')+'</div>'+
     (timeLocked
       ? '<button class="btn-buy-pack btn-sub-lock" disabled>🎆 Drops in '+
@@ -5044,7 +5087,7 @@ function packCellHtml(pack){
           : '')+
         (STRIPE_PACK_LINKS[pack.key] && packPrice(pack) > 0
           ? '<button class="btn-buy-pack btn-stripe" data-action="stripe-pack" data-id="'+
-            pack.key+'">$3.99 CAD</button>' : ''))+
+            pack.key+'">$3.99 USD</button>' : ''))+
   '</div>';
 }
 
@@ -8224,14 +8267,33 @@ function bellToll(midi, at, vol){
   });
 }
 let musicCurrent = null;
+let themeAudio = null, themeFailed = false;
+function themeVolume(){ const v = Number(save.musicVolume); return Number.isFinite(v) ? Math.min(1,Math.max(0,v)) : 0.7; }
+function ensureThemeAudio(){
+  if(themeAudio) return themeAudio;
+  try{
+    themeAudio = new Audio("assets-yule/theme-song.mp3");
+    themeAudio.loop = true; themeAudio.preload = "auto";
+    themeAudio.volume = themeVolume();
+    themeAudio.addEventListener("error", ()=>{ themeFailed = true; musicContextUpdate(); });
+  }catch(e){ themeFailed = true; }
+  return themeAudio;
+}
 function musicPauseAll(){
   if(audioState.timer){ clearInterval(audioState.timer); audioState.timer = null; }
+  if(themeAudio) themeAudio.pause();
   musicCurrent = null;
 }
 function musicContextUpdate(){
   /* One track everywhere: start the loop once, never switch,
      never restart on screen changes. */
   if(!save.musicOn || !audioState.started || !audioState.ctx) return;
+  if(!themeFailed){
+    const a = ensureThemeAudio();
+    if(a){ a.volume = themeVolume(); musicCurrent = "theme-song";
+      const pr = a.play(); if(pr && pr.catch) pr.catch(()=>{});
+      return; }
+  }
   if(audioState.timer) return;
   if(audioState.nextTime < audioState.ctx.currentTime)
     audioState.nextTime = audioState.ctx.currentTime + 0.08;
@@ -8329,10 +8391,41 @@ function playSfx(kind, amount){
     } else if(kind === "turn"){
       sfxTone(62, at, 0.8, 0.05);
       sfxTone(69, at + 0.1, 0.9, 0.045);                  // low chime
+    } else if(kind === "rip"){
+      noiseBurst(at, 0.5, 0.22, 2600, 300);
+      noiseBurst(at + 0.08, 0.4, 0.16, 3800, 500);
+      sfxTone(45, at, 0.7, 0.14, 33);
+    } else if(kind === "reveal"){
+      sfxTone(57, at, 0.9, 0.08); sfxTone(64, at + 0.1, 1.0, 0.08);
+      sfxTone(69, at + 0.2, 1.2, 0.09); noiseBurst(at, 0.35, 0.08, 1200, 4200);
+    } else if(kind === "wheel"){
+      for(let i=0;i<8;i++) sfxTone(69 + (i%4)*3, at + i*0.16, 0.35, 0.045);
+    } else if(kind === "unlock" || kind === "victory" || kind === "purchase"){
+      [57,61,64,69,76].forEach((m,i)=>sfxTone(m, at + i*0.13, 1.1, 0.075));
+      noiseBurst(at + 0.5, 0.5, 0.08, 2000, 5200);
     } else if(kind === "coin"){
       sfxTone(88, at, 0.5, 0.035);
       sfxTone(93, at + 0.07, 0.7, 0.03);
     }
+  }catch(e){}
+}
+function fxBurst(n, colors){
+  try{
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cx = innerWidth/2, cy = innerHeight*0.42;
+    const cols = colors || ["#ffd23e","#ff2438","#a3e635","#ffffff"];
+    for(let i=0;i<(n||36);i++){
+      const el = document.createElement("div"); el.className = "fx-particle";
+      const sz = 4 + Math.random()*8;
+      el.style.cssText = "left:"+cx+"px;top:"+cy+"px;width:"+sz+"px;height:"+sz+"px;background:"+cols[i%cols.length]+";box-shadow:0 0 12px "+cols[i%cols.length];
+      const ang = Math.random()*Math.PI*2, dist = 90 + Math.random()*240;
+      el.style.setProperty("--dx", Math.cos(ang)*dist+"px");
+      el.style.setProperty("--dy", (Math.sin(ang)*dist - 60)+"px");
+      el.style.animation = "fx-particle-fly "+(0.8+Math.random()*0.7)+"s ease-out forwards";
+      document.body.appendChild(el); setTimeout(()=>el.remove(), 1600);
+    }
+    document.body.classList.remove("fx-flash"); void document.body.offsetWidth;
+    document.body.classList.add("fx-flash");
   }catch(e){}
 }
 function getAudioState(){
@@ -8599,7 +8692,7 @@ function doSpin(forceIdx){
   const won = grantWheelPrize(prize);
   persistSave(); renderChrome();
   wheelSpinning = true;
-  playSfx("prize");
+  playSfx("wheel");
   const seg = 360 / WHEEL_PRIZES.length;
   const target = 360*6 - (idx*seg + seg/2);
   const wheel = document.getElementById("wheel-disc");
@@ -8615,7 +8708,7 @@ function doSpin(forceIdx){
     wheelSpinning = false;
     if(result) result.innerHTML = "🎉 You won <b>"+esc(won)+"</b>!";
     toast("🎡 Prize wheel: "+won+"!");
-    playSfx("prize");
+    playSfx("unlock"); fxBurst(56);
     const entry = document.getElementById("wheel-entry");
     if(entry) entry.outerHTML = wheelEntryHtml();
   }, wheel ? 4300 : 50);
@@ -8679,7 +8772,7 @@ function pkOpenRowHtml(pack){
                              : "Buy "+esc(pack.name)+" · "+packPrice(pack)+" ●")+'</button>'+
     (STRIPE_PACK_LINKS[pack.key] && packPrice(pack) > 0
       ? '<button class="btn-buy-pack btn-stripe" data-action="stripe-pack" data-id="'+
-        pack.key+'">$3.99 CAD</button>' : '');
+        pack.key+'">$3.99 USD</button>' : '');
 }
 function pkSelectPack(i){
   pkPackIdx = i;
@@ -8838,7 +8931,7 @@ function ripScreen(){
       if(progress >= 100){
         done = true;
         clearInterval(holdTimer);
-        pkFlash(); playSfx("impact",90);
+        pkFlash(); playSfx("rip"); fxBurst(42);
         pkRevealPhase = "one"; pkRevealIdx = 0;
         setTimeout(()=>showScreen("rip"), 160);
       }
@@ -8882,7 +8975,7 @@ function ripScreen(){
       '<button class="pk-skip" id="reveal-all">Reveal all</button>'+
     '</div></div>';
     document.getElementById("pk-bigcard").addEventListener("click", ()=>{
-      if(!r.flipped){ r.flipped = true; playSfx("attach"); showScreen("rip"); }
+      if(!r.flipped){ r.flipped = true; const chase2=/Chase|Chaser|Gold|Prismatic|Secret|One of a Kind/.test(r.card.rarity); playSfx(chase2?"reveal":"flip"); if(chase2||r.isNew) fxBurst(chase2?64:28); showScreen("rip"); }
       else if(pkRevealIdx < reveal.length-1){ pkRevealIdx++; showScreen("rip"); }
       else { pkRevealPhase = "summary"; showScreen("rip"); }
     });
@@ -9112,7 +9205,7 @@ function passBannerHtml(){
     '</p>'+
     (sub
       ? '<button class="btn-ghost" data-action="premium" style="width:100%">Manage Damned Pass</button>'
-      : '<button class="btn-solid btn-subscribe" data-action="subscribe" style="width:100%">Subscribe · '+SUB_PRICE_CAD+'/month</button>')+
+      : '<button class="btn-solid btn-subscribe" data-action="subscribe" style="width:100%">Subscribe · '+SUB_PRICE_USD+'/month</button>')+
     '</div>';
 }
 function goldCellHtml(pkg){
@@ -9124,7 +9217,7 @@ function goldCellHtml(pkg){
     (pkg.bonus ? '<span class="g-bonus">+'+pkg.bonus+' Bonus</span>' : '')+
     '<div class="g-name">'+esc(pkg.name)+'</div>'+
     '<button class="g-price" data-action="buy-gold" data-id="'+pkg.key+'"'+
-    (expired ? " disabled" : "")+'>'+(expired ? "Ended" : pkg.cad+' CAD')+'</button>'+
+    (expired ? " disabled" : "")+'>'+(expired ? "Ended" : pkg.usd+' USD')+'</button>'+
     '</div>';
 }
 function bundleHtml(){
@@ -9145,7 +9238,7 @@ function bundleHtml(){
     '</div>'+
     '<button class="g-price btn-gold-buy" data-action="buy-gold" data-id="'+pkg.key+'"'+
     (expired ? " disabled" : "")+' style="width:100%;padding:10px">'+
-    (expired ? "Ended" : pkg.cad+" CAD")+'</button></div>';
+    (expired ? "Ended" : pkg.usd+" USD")+'</button></div>';
 }
 function shopGoldHtml(){
   const deals = GOLD_PACKAGES.filter(p => p.kind === "deal");
@@ -9162,7 +9255,7 @@ function shopGoldHtml(){
     'No more than '+GOLD_DAILY_SKIP_CAP+' Damned Gold can be used per day to skip pack-opening waits.<br><br>'+
     'This game can be played in full without spending any money, but there are items available for purchase. '+
     'Damned Gold and purchase-only items are never earned from free packs, drops, the prize wheel, trades or battles.<br><br>'+
-    'Prices in CAD. 18+ · Digital items, all sales final · Gold is delivered to the account signed in at checkout '+
+    'Prices in USD. 18+ · Digital items, all sales final · Gold is delivered to the account signed in at checkout '+
     '(or claim by signing in with the checkout email).</div>';
 }
 function accessoryCellHtml(a){
@@ -9204,7 +9297,7 @@ function shopOtherHtml(){
   ).join("")+'</div>';
   if(shopSubSeg === "main"){
     html += '<h2 class="sec gothic">Booster packs — coins or Damned Gold</h2>'+
-      '<p class="sec-sub">Every pack contains only its own set. Premium packs stay 900 coins flat, or 15 gold, or $3.99 CAD.</p>'+
+      '<p class="sec-sub">Every pack contains only its own set. Premium packs stay 900 coins flat, or 15 gold, or $3.99 USD.</p>'+
       '<div class="pack-grid">'+PACK_TYPES.map(packCellHtml).join("")+'</div>';
   } else if(shopSubSeg === "limited"){
     const limited = ACCESSORIES.filter(a => a.limitedUntil);
@@ -9311,7 +9404,7 @@ function premiumBannerHtml(){
       '👑 <b>DAMNED PASS ACTIVE</b> · renews/ends '+subUntilText()+
       ' · 30% off + bonus daily pack</button>';
   return '<button class="pk-premium-banner" data-action="premium">'+
-    '👑 <b>DAMNED PASS</b> · '+SUB_PRICE_CAD+'/month · bonus daily pack, '+
+    '👑 <b>DAMNED PASS</b> · '+SUB_PRICE_USD+'/month · bonus daily pack, '+
     'monthly holo-chase, 30% off</button>';
 }
 function premiumPanelHtml(){
@@ -9322,7 +9415,7 @@ function premiumPanelHtml(){
         '<b style="color:#ffd23e">Active until '+subUntilText()+'</b> — bonus '+
         'daily pack, monthly holo-chase, 30% off coin prices.</p>'
       : '<p style="color:var(--muted);line-height:1.55;margin:6px 0">'+
-        SUB_PRICE_CAD+'/month ('+SUB_PRICE_USD+') — bonus free pack every day, '+
+        SUB_PRICE_USD+'/month — bonus free pack every day, '+
         'monthly holo-chase card, 30% off packs &amp; cards.</p>')+
     '<button class="btn-solid" data-action="premium" style="width:100%">'+
     (isSubscriber() ? "Manage Damned Pass" : "Get the Damned Pass")+'</button></div>';
@@ -9338,7 +9431,7 @@ function subscribeNow(){
       : "Stripe checkout opened — after paying, sign in with " +
         "the same email you used at checkout to claim your pass");
   } else {
-    toast("Damned Pass checkout opening soon — "+SUB_PRICE_CAD+"/month");
+    toast("Damned Pass checkout opening soon — "+SUB_PRICE_USD+"/month");
   }
   return false;
 }
@@ -9398,14 +9491,14 @@ function premiumScreen(){
     '<div class="pk-premium-hero"><img src="assets-yule/prod-damned-pass.webp" alt="" style="width:132px;height:132px;object-fit:cover;border-radius:50%;border:2px solid rgba(140,255,90,.55);box-shadow:0 0 22px rgba(90,255,60,.35);margin:0 auto 8px;display:block" onerror="this.style.display=\'none\'">'+
     '<h2 class="gothic">DAMNED <span class="damned">PASS</span></h2>'+
     '<p class="sec-sub">1-month subscription · cancel anytime</p>'+
-    '<div class="pk-premium-price">'+SUB_PRICE_CAD+'<span>/month</span></div>'+
-    '<p class="sec-sub">'+SUB_PRICE_USD+' USD · same price as the big pocket TCG pass</p></div>'+
+    '<div class="pk-premium-price">'+SUB_PRICE_USD+'<span>/month</span></div>'+
+    '<p class="sec-sub">'+SUB_PRICE_USD+' · same price as the big pocket TCG pass</p></div>'+
     '<div class="panel" style="margin:16px 14px 0"><h3 class="gothic">SUBSCRIBER BENEFITS</h3>'+
     '<ul class="pk-premium-list">'+
     '<li>🎁 <b>Bonus free pack every day</b> — on top of your free pack every 6 hours</li>'+
     '<li>✦ <b>1 free holo-chase card every month</b> — random Holo Rare or Ultra Rare</li>'+
     '<li>💀 <b>30% off coin prices</b> — packs, marketplace cards and AI deals (the three premium packs stay 900 flat)</li>'+
-    '<li>🔒 <b>Subscriber-only Apex pack</b> — Mutations, God\'s of Gold and Nuke are 900 coins or $3.99 CAD for everyone</li>'+
+    '<li>🔒 <b>Subscriber-only Apex pack</b> — Mutations, God\'s of Gold and Nuke are 900 coins or $3.99 USD for everyone</li>'+
     '<li>👑 <b>Damned Pass badge</b> on your profile + exclusive Damned Pass Gold sleeves</li>'+
     '</ul></div>'+
     '<div class="panel" style="margin:0 14px 14px"><h3 class="gothic">✦ MONTHLY HOLO-CHASE</h3>'+
@@ -9425,7 +9518,7 @@ function premiumScreen(){
         (subClaimAvailable() ? "is ready to claim today" : "claimed today — next at midnight UTC")+
         '.</p><button class="btn-ghost" data-action="restore-sub" style="width:100%">Restore purchase</button></div>'
       : '<div style="margin:0 14px"><button class="btn-solid btn-subscribe" data-action="subscribe">'+
-        'Subscribe · '+SUB_PRICE_CAD+'/month</button>'+
+        'Subscribe · '+SUB_PRICE_USD+'/month</button>'+
         '<p class="sec-sub" style="text-align:center;margin-top:8px">'+
           (verifiedEmail
             ? 'Delivered automatically to this account after payment.'
@@ -9467,14 +9560,17 @@ function profileScreen(){
         'Shown in the lobby and arena. Saves with your collection.</p>'+
       '<button class="btn-ghost" id="pk-music-btn">'+
         (save.musicOn ? "♪ Music on — tap to mute" : "♪ Music muted — tap to unmute")+
-      '</button></div>'+
+      '</button>'+
+      '<label class="music-vol">🔊 Theme volume <input type="range" id="pk-music-vol" min="0" max="100" value="'+
+        Math.round((Number.isFinite(Number(save.musicVolume))?Number(save.musicVolume):0.7)*100)+'"></label>'+
+      '<p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Music provided by Vin Versace Music</p></div>'+
     premiumPanelHtml()+saveLoadPanelHtml()+gpgsSectionHtml()+accountBlock()+
     '<div style="margin:14px"><button class="btn-ghost" id="goto-friends" '+
       'style="width:100%">👥 Friends — add collectors &amp; BOTs</button></div>'+
     '<p class="sec-sub" style="text-align:center;margin-top:18px">'+
-      'Yule of the Damned TCG Version 2.2.6 · by Vin Versace · #MutagenTCG<br>'+
+      'Yule of the Damned TCG Version 3.0.0 · by Vin Versace · #MutagenTCG<br>'+
       '18+ Mature Audiences Only — Horror Themes, Mutated Monsters, Nightmare Christmas<br>'+
-      'Original procedural score</p>'+
+      'Music provided by Vin Versace Music</p>'+
     playtimeFooterHtml()+
   '</div>';
   bindActions($screen);
@@ -9490,6 +9586,9 @@ function profileScreen(){
   gpgsBind();
   const mb = document.getElementById("pk-music-btn");
   if(mb) mb.addEventListener("click", ()=>{ toggleMusic(); profileScreen(); });
+  const mv = document.getElementById("pk-music-vol");
+  if(mv) mv.addEventListener("input", ()=>{ save.musicVolume = Number(mv.value)/100;
+    if(themeAudio) themeAudio.volume = save.musicVolume; persistSave(); });
 }
 
 /* ============================================================
@@ -9550,8 +9649,8 @@ function playtimeText(){
 function playtimeFooterHtml(){
   return '<p class="playtime-foot">⏱ Total playtime '+
     '<b id="playtime-val">'+playtimeText()+'</b> · '+
-    'Yule of the Damned TCG Version 2.2.6 · by Vin Versace<br>'+
-    'Original procedural score</p>';
+    'Yule of the Damned TCG Version 3.0.0 · by Vin Versace<br>'+
+    'Music provided by Vin Versace Music</p>';
 }
 setInterval(()=>{
   const now = Date.now();
@@ -11362,6 +11461,7 @@ endBattle = function(winnerKey, reason){
 ensureAdminCollection();
 showScreen("home");
 showLoadingScreen(900);
+showAgreementsGate(()=>{});
 if(!loadSession() && !/access_token=/.test(location.hash||""))
   ensureProfileGate();
 initAuth().then(()=>ensureProfileGate());
@@ -11435,7 +11535,7 @@ window.__YULE_TEST__ = {
   loadCloudAndMerge:loadCloudAndMerge, flushUpload:flushUpload,
   cardFrame:cardFrame, energyFrame:energyFrame, trainerFrame:trainerFrame,
   getAudioState:getAudioState, toggleMusic:toggleMusic,
-  ensureAudio:ensureAudio, playSfx:playSfx,
+  ensureAudio:ensureAudio, playSfx:playSfx, fxBurst:fxBurst, GOLD_PACK_PRICES:GOLD_PACK_PRICES, GOLD_PACKAGES:GOLD_PACKAGES, SUB_PRICE_USD:SUB_PRICE_USD, getThemeAudio:()=>themeAudio,
   getAuthState:()=>({ pending:authPending, error:authError,
     email:verifiedEmail, userId:userId, syncStatus:syncStatus,
     lastSyncAt:lastSyncAt, lastSyncError:lastSyncError,
