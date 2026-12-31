@@ -72,6 +72,14 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 - 🏪 Marketplace buy & trade, deck builder, coins, daily prize wheel
 - ☁️ Cloud save on the Versace server — your collection follows you, purchases claim automatically
 
+## 🎬 v3.0.0 Preview
+
+[▶ Watch the v3.0.0 preview video](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/preview-v300.mp4)
+
+| Home / New Year Cheer | Shop (USD) | Epic FX | Agreements |
+|---|---|---|---|
+| ![Home](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/home-412x915.png) | ![Shop USD](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/shop-usd-412x915.png) | ![FX burst](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/fx-burst-412x915.png) | ![Agreements](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/agreements-412x915.png) |
+
 ## 📸 Screenshots
 
 | Home | Collection | Battle |
