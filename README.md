@@ -2,7 +2,9 @@
 
 ![Yule of the Damned TCG](docs/images/banner.jpg)
 
-## 🔓 ALL BOOSTER PACKS UNLOCKED — FREE UNTIL JAN 5, 2027! (v3.0.3)
+## 🔓 ALL BOOSTER PACKS UNLOCKED — FREE UNTIL JAN 5, 2027! (v3.0.4)
+
+**v3.0.4 hotfix:** Versace / Mutagen Cloud server naming unified (one Canada server), security hardening — confirmed-email admin gating, logout session revocation, generic credential errors, password reset, 8-character minimum passwords, CAPTCHA forwarding prep, no-referrer. All 11 booster packs remain free/unlocked until Jan 5, 2027 11:59 PM Regina. **Android APK:** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v3.0.4
 
 Every booster pack is unlocked and **free to open for everyone** until **Jan 5, 2027 at 11:59 PM Regina time** — including the newest **GALAXIES, DAMNED HARVEST & New Year Cheer** packs. After Jan 5, selected packs relock and are sale only again (premium packs 900 coins / 15 gold / $3.99 USD, Apex Damned Pass only, DAMNED HARVEST Jan 7–Feb 6). Rip them while they're loose! #MutagenTCG #YuleOfTheDamnedTCG #GALAXIES #DamnedHarvest
 
@@ -29,7 +31,7 @@ This is an **update to the existing game**. Your collection and save carry over 
 - 🌐 **ONLINE PvP** — all players combined into one pool across every platform. Battle **live against real players** whenever they're online: presence, matchmaking queue, and direct live challenges.
 - 🪙 **Damned Gold shop** — gold packages, limited-time deals and a Gold + Accessories bundle. Gold buys packs, accessories, Chase Vault cards and more.
 - 🔒 **Purchase-only locked accessories** — premium sleeves, coins, card backs and playmats with radioactive green edging, locked until bought.
-- 👤 **Player profiles** — Google, email, or guest. Profiles, gamesaves and card libraries save to the Versace server.
+- 👤 **Player profiles** — Google or email (profile required, no guest bypass). Profiles, gamesaves and card libraries save to the Versace / Mutagen Cloud server.
 - 🤝 **Friends pool** — find players, send friend requests, challenge anyone anytime.
 - ⏱️ **60-second battle turn timer** and gameplay slowed 25% so battles breathe.
 - 📐 **Deck builder & collectibles fixed** — full-bleed layout, true card-shaped sleeves, no stretch, no zoom-out on tall phones.
@@ -43,7 +45,7 @@ This is an **update to the existing game** (previous release: v2.2.2). Your coll
 
 - 🪙 **Damned Gold shop** — gold packages, limited-time deals and a Gold + Accessories bundle. Gold buys packs, accessories, Chase Vault cards and more.
 - 🔒 **Purchase-only locked accessories** — premium sleeves, coins, card backs and playmats with radioactive green edging, locked until bought.
-- 👤 **Player profiles** — sign in with Google, email, or agree to a guest profile. Profiles, gamesaves and card libraries save to the Versace server.
+- 👤 **Player profiles** — sign in with Google or email (profile required, no guest bypass). Profiles, gamesaves and card libraries save to the Versace / Mutagen Cloud server.
 - 🤝 **Friends pool** — find players by name or friend code, send friend requests, and challenge anyone in the pool to battle anytime.
 - ⏱️ **60-second battle turn timer**, AI auto play, and gameplay slowed 25% so battles breathe.
 - 💾 **Save compatibility everywhere** — same profile and save across TapTap, itch.io, GitHub and web, old versions included.
@@ -63,7 +65,7 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 - ⚔️ **Battle board shrunk to fit your screen** — full card faces, bench, hand and attack buttons, no scrolling mid-fight.
 - 🎁 **Free pack every 6 hours**, MUTAGEN drops every 6 hours, **every pack 5 cards, never duplicates**.
 - 🃏 **669 cards** total: 106 Yule + 54 New Year Cheer + 100 GALAXIES 1st Edition + 53 DAMNED HARVEST promo (Jan 7–Feb 6) + 356 MUTAGEN.
-- 🎡 Daily prize wheel, 6 One of a Kind cryptids, premium packs 900 coins or $3.99 CAD, Damned Pass with a free holo-chase card every month.
+- 🎡 Daily prize wheel, 6 One of a Kind cryptids, premium packs 900 coins or $3.99 USD, Damned Pass with a free holo-chase card every month.
 
 **📥 Get the update:** [Yule of the Damned TCG — UPDATE v2.2.2 (Android APK + videos)](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.2)
 
@@ -71,7 +73,7 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 
 - **iPhone / web (instant play):** https://vinversace.github.io/yule-of-the-damned-tcg/
   - iPhone install: open in Safari → Share → **Add to Home Screen**
-- **Android APK (BIG UPDATE v2.2.6):** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.6
+- **Android APK (v3.0.4):** https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v3.0.4
 
 ## 🎬 Watch
 
@@ -86,7 +88,7 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 - 🎄 **Daily rotation** and labeled BOT opponents — no fake opponents
 - 👥 **Friends system** — add players, trade cards, battle friends. Add the creator: friend code **YULE-J9VGXU**
 - 🏪 Marketplace buy & trade, deck builder, coins, daily prize wheel
-- ☁️ Cloud save on the Versace server — your collection follows you, purchases claim automatically
+- ☁️ Cloud save on the Versace / Mutagen Cloud server — your collection follows you, purchases claim automatically
 
 ## 🎬 v3.0.0 Preview
 
@@ -106,9 +108,9 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 |---|---|
 | ![3-star matches](docs/images/stars.jpg) | ![Friends](docs/images/friends.jpg) |
 
-## 🎄 All Ages Welcome — Parental Guidance Recommended
+## 🎄 Horror Christmas TCG
 
-Horror themes, mutated monsters, nightmare Christmas. Everyone can play — parental guidance is recommended due to the horror graphics on the cards.
+Horror themes, mutated monsters, nightmare Christmas.
 
 ## 📬 Support
 

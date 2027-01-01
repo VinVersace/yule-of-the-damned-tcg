@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0507">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1632,6 +1633,12 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const SUPABASE_URL = "https://qiiagudrfwpcxfiagycx.supabase.co";
 
 const ADMIN_EMAIL = "blackscorpion2003@gmail.com";
+/* CAPTCHA prep (Supabase security hardening): leave blank until a
+   Turnstile/hCaptcha site key exists AND dashboard CAPTCHA is enabled
+   in the same release. Secret key lives only in Supabase dashboard.
+   When configured, the widget must set window.__YULE_CAPTCHA_TOKEN__
+   before signup/sign-in/reset; authPost forwards it to GoTrue. */
+const AUTH_CAPTCHA = { provider: "", siteKey: "" };
 const SAVE_KEY = "yule-of-the-damned-save-v2";
 const SAVE_BACKUP_KEY = "yule-of-the-damned-save-v2-backup";
 const SESSION_KEY = "mutagen-daily-packs-session-v1";
@@ -1788,7 +1795,7 @@ const MUTAGEN_PER_DAY = 10;                          // old daily rate (pre-anch
 const DROP_WINDOW_MS = 6 * 60 * 60 * 1000;           // 6-hour drop/claim windows
 const MUTAGEN_PER_WINDOW = 10;
 const MUTAGEN_DROP_ANCHOR_UTC = Date.UTC(2026, 11, 31); // 2026-12-31T00:00:00Z
-const GAME_VERSION = "3.0.3";
+const GAME_VERSION = "3.0.4";
 function mutagenDayNumber(nowMs){
   const d = new Date(nowMs || Date.now());
   const utcMid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -1916,7 +1923,7 @@ PACK_TYPES.forEach(p => { packByKey[p.key] = p; });
    Apex subscriber-only pack, 1 free holo-chase card monthly,
    badge + exclusive
    Damned Pass Gold sleeves. Entitlement = save.subUntil
-   (ms timestamp) in the save blob -> Versace server profile;
+   (ms timestamp) in the save blob -> Versace / Mutagen Cloud server profile;
    merge keeps the later expiry. Checkout: Stripe payment
    link (recurring) — paste URL into SUB_CHECKOUT_URL once
    USD link v3.0.
@@ -3351,12 +3358,13 @@ function grantCard(id){
    verifiedEmail is ONLY set from GET /auth/v1/user.
    ============================================================ */
 let session = null, verifiedEmail = null, userId = null;
+let verifiedEmailConfirmed = false, passwordRecoveryPending = false;
 let verifiedProvider = null, accountDisplayName = null;
 let syncStatus = "local", uploadTimer = null;
 /* Sign-in must never fail silently: authPending drives the visible
    "waiting for sign-in" state, authError the "sign-in failed: …"
    state, and lastSyncAt/lastSyncError make the sync badge report
-   the real Versace-server state (never a fake "synced"). */
+   the real Versace / Mutagen Cloud server state (never a fake "synced"). */
 let authPending = false, authError = null;
 let lastSyncAt = null, lastSyncError = null;
 let saveDirty = false, saveVersionSeq = 0;
@@ -3370,6 +3378,9 @@ const AUTH_PENDING_KEY = "mutagen-daily-packs-auth-pending-v1";
 
 function isAdmin(email){
   const e = email !== undefined ? email : verifiedEmail;
+  /* Admin is email-matched, so the mailbox must be proven:
+     an unconfirmed email signup must never inherit admin. */
+  if(email === undefined && !verifiedEmailConfirmed) return false;
   return !!e && String(e).toLowerCase() === ADMIN_EMAIL;
 }
 /* Admin collection (Vin, Dec 30 — v2.2.0; amended Dec 31 for
@@ -3434,6 +3445,7 @@ function parseAuthParams(raw){
     clearAuthPending();
     return false;
   }
+  if(params.get("type") === "recovery") passwordRecoveryPending = true;
   const access = params.get("access_token");
   if(!access){
     if(params.get("code")){
@@ -3523,6 +3535,9 @@ async function verifyIdentity(){
     const user = await res.json();
     userId = user.id || null;
     verifiedEmail = user.email || null;
+    verifiedEmailConfirmed = !!(user.email_confirmed_at ||
+      user.confirmed_at ||
+      (user.app_metadata && user.app_metadata.provider === "google"));
     verifiedProvider = (user.app_metadata &&
       (user.app_metadata.provider ||
        (user.app_metadata.providers || [])[0])) || null;
@@ -3979,7 +3994,12 @@ function signOut(){
     }catch(e){}
     lobby.joined = false;
   }
-  session=null; verifiedEmail=null; userId=null; syncStatus="local";
+  if(session && session.access_token){
+    try{ fetch(SUPABASE_URL+"/auth/v1/logout",{ method:"POST",
+      headers:authHeaders(), keepalive:true }).catch(()=>{}); }catch(e){}
+  }
+  session=null; verifiedEmail=null; verifiedEmailConfirmed=false;
+  userId=null; syncStatus="local";
   cloudReady = false;
   storeProfile(null); analyticsSessionId = null;
   lastSyncAt=null; lastSyncError=null; authError=null;
@@ -4013,8 +4033,11 @@ async function initAuth(){
     if(authError || authPending) showScreen(currentTab);
     return;
   }
-  if(fromReturn) toast("Signed in — syncing your save to the Versace server…");
+  if(fromReturn) toast("Signed in — syncing your save to the Versace / Mutagen Cloud server…");
   const ok = await verifyIdentity();
+  if(ok && passwordRecoveryPending){
+    profileGateMode = "reset-new"; showProfileGate();
+  }
   if(ok) ensureAdminCollection();
   renderChrome();
   if(ok) await loadCloudAndMerge();
@@ -4032,7 +4055,7 @@ window.__YULE_AUTH_RETURN__ = function(payload){
   const hadSession = !!session;
   const got = parseAuthParams(payload);
   if(got && !hadSession){
-    toast("Sign-in received — syncing your save to the Versace server…");
+    toast("Sign-in received — syncing your save to the Versace / Mutagen Cloud server…");
     initAuth();
   } else if(authError){
     renderChrome(); showScreen(currentTab);
@@ -4045,7 +4068,7 @@ window.__YULE_AUTH_RETURN__ = function(payload){
    Every player creates a profile (email/password or Google)
    or agrees to an auto-created guest profile before playing.
    Profile, gamesave, card library, gold/coins, accessories
-   and decks live on the Versace server (Supabase Canada);
+   and decks live on the Versace / Mutagen Cloud server (Supabase Canada);
    the existing save row already carries library/economy/deck,
    merge is richer-side-wins. Google Play sign-in stays
    dormant until integration. Analytics = gameplay stats only
@@ -4068,7 +4091,7 @@ function storeProfile(prof){
   }catch(e){}
 }
 function isServerAccount(){
-  return !!(session && userId && verifiedEmail &&
+  return !!(session && userId && verifiedEmail && verifiedEmailConfirmed &&
     (!playerProfile || (playerProfile.kind !== "guest" &&
       playerProfile.kind !== "guest-local")));
 }
@@ -4107,7 +4130,7 @@ async function finishProfile(kind, displayName, isNew){
     upsertPublicProfile();
     flushEvents();
   }
-  toast("Welcome, " + prof.displayName + " — profile saved to the Versace server");
+  toast("Welcome, " + prof.displayName + " — profile saved to the Versace / Mutagen Cloud server");
   return prof;
 }
 function adoptAuthSession(data){
@@ -4120,10 +4143,15 @@ function adoptAuthSession(data){
   return true;
 }
 async function authPost(path, body){
+  const payload = Object.assign({}, body || {});
+  const captchaToken = (typeof window !== "undefined" &&
+    window.__YULE_CAPTCHA_TOKEN__) || "";
+  if(captchaToken)
+    payload.gotrue_meta_security = { captcha_token: captchaToken };
   const res = await fetch(SUPABASE_URL + path, {
     method:"POST",
     headers:{ "apikey":SUPABASE_ANON_KEY, "Content-Type":"application/json" },
-    body: JSON.stringify(body || {})
+    body: JSON.stringify(payload)
   });
   let data = null;
   try{ data = await res.json(); }catch(e){}
@@ -4131,8 +4159,41 @@ async function authPost(path, body){
 }
 function authErrText(r){
   const d = r.data || {};
-  return d.msg || d.message || d.error_description || d.error ||
-    ("server said HTTP " + r.status);
+  const raw = String(d.msg || d.message || d.error_description ||
+    d.error || "");
+  /* Generic credential errors: never reveal whether an email
+     is registered (account-enumeration / credential-stuffing aid). */
+  if(/invalid login credentials|invalid credentials/i.test(raw))
+    return "Email or password is incorrect.";
+  if(/already registered|already exists|user already/i.test(raw))
+    return "Could not create profile with that email — try signing in, or reset your password.";
+  if(/email not confirmed/i.test(raw))
+    return "Check your email to confirm your profile, then sign in.";
+  if(/rate limit|too many/i.test(raw) || r.status === 429)
+    return "Too many attempts — wait a few minutes and try again.";
+  if(/captcha/i.test(raw))
+    return "Security check failed — complete it and try again.";
+  return raw || ("server said HTTP " + r.status);
+}
+function authRedirectUrl(){
+  return (location.protocol==="http:"||location.protocol==="https:")
+    ? location.origin + location.pathname
+    : "com.mutagen.dailypacks://auth/callback";
+}
+async function requestPasswordReset(email){
+  /* Always report success to the player (no enumeration). */
+  await authPost("/auth/v1/recover",
+    { email:email, redirect_to:authRedirectUrl() }).catch(()=>null);
+  return true;
+}
+async function updatePassword(newPassword){
+  const res = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    method:"PUT", headers:authHeaders({ "Content-Type":"application/json" }),
+    body: JSON.stringify({ password:newPassword })
+  });
+  if(!res.ok) throw new Error(await errorDetail(res));
+  passwordRecoveryPending = false;
+  return true;
 }
 async function createEmailProfile(displayName, email, password){
   const r = await authPost("/auth/v1/signup",
@@ -4140,6 +4201,7 @@ async function createEmailProfile(displayName, email, password){
   if(!r.ok) throw new Error(authErrText(r));
   if(adoptAuthSession(r.data)){
     if(!await verifyIdentity()) throw new Error("profile created but sign-in failed — try signing in");
+    if(!verifiedEmailConfirmed) throw new Error("CONFIRM_EMAIL");
     return finishProfile("email", displayName, true);
   }
   /* Email confirmation required on the server: no session yet. */
@@ -4151,6 +4213,7 @@ async function signInEmailProfile(email, password){
   if(!r.ok) throw new Error(authErrText(r));
   if(!adoptAuthSession(r.data)) throw new Error("sign-in returned no session");
   if(!await verifyIdentity()) throw new Error("sign-in failed — try again");
+  if(!verifiedEmailConfirmed) throw new Error("Check your email to confirm your profile, then sign in.");
   const name = (save.battleName||"").trim() || email.split("@")[0];
   return finishProfile("email", name, false);
 }
@@ -4231,7 +4294,7 @@ function startAnalyticsSession(){
   analyticsSessionId = (crypto.randomUUID ? crypto.randomUUID() :
     "s-" + Date.now() + "-" + Math.floor(Math.random()*1e9));
   analyticsSessionStart = Date.now();
-  trackEvent("session_start", { version:"3.0.3",
+  trackEvent("session_start", { version:"3.0.4",
     platform: location.protocol === "file:" ? "android" : "web" });
 }
 function endAnalyticsSession(){
@@ -4265,7 +4328,7 @@ function showAgreementsGate(onAgree){
   '<h2>Disclaimer</h2>'+
   '<p>Yule of the Damned TCG is a horror Christmas card game.</p>'+
   '<h2>Main server — North America / Americas</h2>'+
-  '<p>On every platform, this game saves to the main Versace server in Canada (North America). Your <strong>game save data, player profile data, trade data, and collection data</strong> are stored on that server so your account follows you across Android, web, itch.io and TapTap.</p>'+
+  '<p>On every platform, this game saves to the main Versace / Mutagen Cloud server in Canada (North America) — one server only: the Mutagen Cloud Server project on Supabase Canada. “Versace server” and “Mutagen Cloud” are two names for that same server, not two separate saves. Your <strong>game save data, player profile data, trade data, and collection data</strong> are stored on that server so your account follows you across Android, web, itch.io and TapTap.</p>'+
   '<p>Player profiles are accessed worldwide from that main server — other players anywhere can find your profile by name or friend code, send friend requests, and challenge you. MUTAGEN TCG and Yule of the Damned TCG share the same main server and profile pool.</p>'+
   '<h2>Online play &amp; trades</h2>'+
   '<p>Online PvP, friends, lobby and trade offers use your profile name, deck and collection snapshot. Trade offers are recorded on the server; cards move only when a trade completes.</p>'+
@@ -4359,12 +4422,25 @@ function showProfileGate(){
       '<label>Password</label><input id="pg-pass" type="password" autocomplete="new-password">' +
       '<button id="pg-create">Create profile &amp; play</button>' +
       '<button class="pg-alt" id="pg-back">Back</button>';
+  } else if(profileGateMode === "reset-request"){
+    body =
+      '<h2>Reset password</h2>' +
+      '<p>Enter your profile email and we will send a reset link.</p>' +
+      '<label>Email</label><input id="pg-email" type="email" autocomplete="email">' +
+      '<button id="pg-reset-send">Send reset link</button>' +
+      '<button class="pg-alt" id="pg-back">Back</button>';
+  } else if(profileGateMode === "reset-new"){
+    body =
+      '<h2>Choose a new password</h2>' +
+      '<label>New password</label><input id="pg-pass" type="password" autocomplete="new-password">' +
+      '<button id="pg-reset-save">Save new password &amp; play</button>';
   } else if(profileGateMode === "signin"){
     body =
       '<h2>Sign in</h2>' +
       '<label>Email</label><input id="pg-email" type="email" autocomplete="email">' +
       '<label>Password</label><input id="pg-pass" type="password" autocomplete="current-password">' +
       '<button id="pg-signin">Sign in &amp; play</button>' +
+      '<button class="pg-alt" id="pg-to-reset">Forgot password?</button>' +
       '<button class="pg-alt" id="pg-back">Back</button>';
   } else {
     body =
@@ -4372,7 +4448,7 @@ function showProfileGate(){
       '<button class="pg-google" id="pg-google">' +
       '<span class="g-mark">G</span> Continue with Google</button>' +
       '<p class="pg-note">Creates your profile from your Google account — ' +
-      'display name, friend code and save sync to the Versace server.</p>' +
+      'display name, friend code and save sync to the Versace / Mutagen Cloud server.</p>' +
       '<div class="pg-or">OR</div>' +
       '<button class="pg-alt" id="pg-to-create">Create profile with email</button>' +
       '<button class="pg-alt" id="pg-to-signin">I already have a profile — sign in</button>' +
@@ -4384,7 +4460,7 @@ function showProfileGate(){
     '<h1>YULE OF THE DAMNED TCG</h1>' +
     '<p><b>A player profile/account is required.</b> Create one or log back in to play — ' +
     'you cannot swipe this away. Your profile, gamesave, card library, ' +
-    'gold, accessories and decks are saved to the Versace server so your ' +
+    'gold, accessories and decks are saved to the Versace / Mutagen Cloud server so your ' +
     'collection follows you.</p>' +
     (existing ? '<p><b>Your existing collection on this device will be ' +
       'attached to your profile — nothing is wiped.</b></p>' : '') +
@@ -4403,6 +4479,28 @@ function showProfileGate(){
     if(e) e.addEventListener("click", fn); };
   on("pg-to-create", ()=>{ profileGateMode="create"; showProfileGate(); });
   on("pg-to-signin", ()=>{ profileGateMode="signin"; showProfileGate(); });
+  on("pg-to-reset", ()=>{ profileGateMode="reset-request"; showProfileGate(); });
+  on("pg-reset-send", async ()=>{
+    const email = val("pg-email");
+    if(!/.+@.+\..+/.test(email)) return err("Enter a valid email.");
+    busy(true); err("");
+    await requestPasswordReset(email);
+    busy(false);
+    err("If that email has a profile, a reset link is on its way. Check your inbox, then sign in.");
+  });
+  on("pg-reset-save", async ()=>{
+    const pass = document.getElementById("pg-pass").value;
+    if(pass.length < 8) return err("Password needs at least 8 characters.");
+    busy(true); err("");
+    try{
+      await updatePassword(pass);
+      profileGateMode = "choose";
+      if(await verifyIdentity()){ recordSessionProfile(); hideProfileGate();
+        startAnalyticsSession(); renderChrome(); showScreen(currentTab);
+        loadCloudAndMerge(); }
+      else { profileGateMode="signin"; showProfileGate(); }
+    }catch(e){ busy(false); err(e.message || "Could not save new password."); }
+  });
   on("pg-back", ()=>{ profileGateMode="choose"; showProfileGate(); });
   on("pg-google", ()=>{ signIn(); });
   on("pg-create", async ()=>{
@@ -4410,7 +4508,7 @@ function showProfileGate(){
           pass = document.getElementById("pg-pass").value;
     if(!name) return err("Pick a display name first.");
     if(!/.+@.+\..+/.test(email)) return err("Enter a valid email.");
-    if(pass.length < 6) return err("Password needs at least 6 characters.");
+    if(pass.length < 8) return err("Password needs at least 8 characters.");
     busy(true); err("");
     try{ await createEmailProfile(name, email, pass); }
     catch(e){
@@ -5158,13 +5256,13 @@ function aiPanelHead(){
 }
 function syncLabelText(){
   if(syncStatus === "synced" && lastSyncAt)
-    return "Saved to the Versace server · "+
+    return "Saved to the Versace / Mutagen Cloud server · "+
       new Date(lastSyncAt).toLocaleTimeString();
   if(syncStatus === "unavailable" && lastSyncError)
     return "Cloud save problem: "+lastSyncError;
-  return { local:"Local save only — not on the Versace server yet",
-           syncing:"Syncing to the Versace server…",
-           synced:"Saved to the Versace server",
+  return { local:"Local save only — not on the Versace / Mutagen Cloud server yet",
+           syncing:"Syncing to the Versace / Mutagen Cloud server…",
+           synced:"Saved to the Versace / Mutagen Cloud server",
            unavailable:"Cloud unavailable" }[syncStatus];
 }
 function accountBlock(){
@@ -5174,7 +5272,7 @@ function accountBlock(){
     html += '<div class="auth-note"><b>Waiting for sign-in…</b><br>'+
       'Finish picking your Google profile in the browser — you should '+
       'come straight back here signed in, and your collection, coins, '+
-      'stash and deck will save to the Versace server. If nothing '+
+      'stash and deck will save to the Versace / Mutagen Cloud server. If nothing '+
       'happens after picking your profile, come back here and tap '+
       'Sign in with Google again.</div>';
   }
@@ -6353,7 +6451,7 @@ function tradeAllExtras(){
   return q;
 }
 
-/* ---------- lobby (real queue on the Versace server) ---------- */
+/* ---------- lobby (real queue on the Versace / Mutagen Cloud server) ---------- */
 let lobby = { rows:null, state:"idle", joined:false };
 async function fetchLobby(){
   lobby.state = "loading";
@@ -7470,7 +7568,7 @@ function battleTabScreen(){
       '<button class="info-card" id="goto-deck-builder">'+
         '<h3 class="gothic">DECK BUILDER</h3>'+
         '<p>Pick 20 cards, name it, style sleeves/back/coin/mat. '+
-        'Upload, save &amp; load on the Versace server.</p></button>'+
+        'Upload, save &amp; load on the Versace / Mutagen Cloud server.</p></button>'+
       '<button class="info-card" id="goto-lobby">'+
         '<h3 class="gothic">VS PLAYERS</h3>'+
         '<p>Join the live lobby queue and see real players waiting. '+
@@ -7490,7 +7588,7 @@ function battleTabScreen(){
   html += '<div class="panel" id="deck-builder"><h3 class="gothic">DECK BUILDER</h3>'+
     '<p>Exactly 20 cards, max 4 copies of any horror. ⚡ Energy charges '+
     'up by itself in battle — no Energy cards needed. Your deck, sleeves, '+
-    'back, coin and mat save to the Versace server with your collection.</p>'+
+    'back, coin and mat save to the Versace / Mutagen Cloud server with your collection.</p>'+
     '<input class="lobby-input" id="deck-name" maxlength="40" '+
       'placeholder="Deck name (e.g. Damned Christmas)" value="'+esc(d.name)+'">'+
     '<div class="db-count" style="margin-top:12px">Deck: '+
@@ -7594,7 +7692,7 @@ function battleTabScreen(){
   html += '<button class="btn-refresh" id="lobby-refresh">Refresh lobby</button>';
   if(!verifiedEmail){
     html += '<div class="lobby-note">Guests can watch the queue — sign in with '+
-      'Google to join it and save your deck to the Versace server.'+
+      'Google to join it and save your deck to the Versace / Mutagen Cloud server.'+
       '<br><button class="btn-signin" data-action="sign-in">Sign in with Google</button></div>';
   } else if(lobby.state==="unavailable"){
     html += '<div class="lobby-note">Lobby unavailable right now — the BOT arena '+
@@ -7628,7 +7726,7 @@ function battleTabScreen(){
       'clearly labeled BOT, never counted as waiting players, never '+
       'dressed as people. Beat one and a random MUTAGEN booster pack '+
       'is yours, same as any battle win.'+
-      (botsState === "server" ? ' (Loaded from the Versace server.)' : '')+
+      (botsState === "server" ? ' (Loaded from the Versace / Mutagen Cloud server.)' : '')+
       '</p><div class="panel" style="margin-top:12px">';
   bots.forEach(bot=>{
     html += '<div class="bot-row">'+
@@ -7702,8 +7800,8 @@ function battleTabScreen(){
   if(saveBtn) saveBtn.addEventListener("click", ()=>{
     persistDraft();
     toast(verifiedEmail
-      ? "Deck saved — syncing to the Versace server (watch the sync badge below)"
-      : "Deck saved on this device — sign in to sync it to the Versace server");
+      ? "Deck saved — syncing to the Versace / Mutagen Cloud server (watch the sync badge below)"
+      : "Deck saved on this device — sign in to sync it to the Versace / Mutagen Cloud server");
   });
   $screen.querySelectorAll("[data-db]").forEach(el=>{
     el.addEventListener("click", ()=>{
@@ -9889,7 +9987,7 @@ function profileScreen(){
     '<div style="margin:14px"><button class="btn-ghost" id="goto-friends" '+
       'style="width:100%">👥 Friends — add collectors &amp; BOTs</button></div>'+
     '<p class="sec-sub" style="text-align:center;margin-top:18px">'+
-      'Yule of the Damned TCG Version 3.0.3 · by Vin Versace · #MutagenTCG<br>'+
+      'Yule of the Damned TCG Version 3.0.4 · by Vin Versace · #MutagenTCG<br>'+
       'Mutated Monsters · Nightmare Christmas · Horror Card Art<br>'+
       'Music provided by Vin Versace Music</p>'+
     playtimeFooterHtml()+
@@ -9914,7 +10012,7 @@ function profileScreen(){
 
 /* ============================================================
    v1.6.0 — 3-star match, playtime, manual save/load, friends.
-   Everything persists in the save blob -> Versace server
+   Everything persists in the save blob -> Versace / Mutagen Cloud server
    profile. Friends server tables fail soft until created.
    ============================================================ */
 function starsHtml(big, justFilled){
@@ -9970,7 +10068,7 @@ function playtimeText(){
 function playtimeFooterHtml(){
   return '<p class="playtime-foot">⏱ Total playtime '+
     '<b id="playtime-val">'+playtimeText()+'</b> · '+
-    'Yule of the Damned TCG Version 3.0.3 · by Vin Versace<br>'+
+    'Yule of the Damned TCG Version 3.0.4 · by Vin Versace<br>'+
     'Music provided by Vin Versace Music</p>';
 }
 setInterval(()=>{
@@ -9988,11 +10086,11 @@ setInterval(()=>{
   if(el) el.textContent = playtimeText();
 }, 15000);
 
-/* ---------- manual Save / Load (Versace server) ---------- */
+/* ---------- manual Save / Load (Versace / Mutagen Cloud server) ---------- */
 function lastSavedText(){
   if(!verifiedEmail) return "Guest — progress is on this device only. "+
-    "Sign in to save to your Versace server profile.";
-  if(lastSyncAt) return "Last saved to the Versace server: "+
+    "Sign in to save to your Versace / Mutagen Cloud server profile.";
+  if(lastSyncAt) return "Last saved to the Versace / Mutagen Cloud server: "+
     new Date(lastSyncAt).toLocaleString();
   return "Signed in — not saved to the server yet this session.";
 }
@@ -10022,25 +10120,25 @@ function saveLoadPanelHtml(){
       ? 'Google Play Games Saved Games connected — same profile, '+
         'backed up with Google too.'
       : 'Google Play Games saving activates once the game is '+
-        'registered on Google Play — your Versace server save above '+
+        'registered on Google Play — your Versace / Mutagen Cloud server save above '+
         'is the live one.')+'</p>'+
     '<div id="save-load-note" style="margin-top:10px"></div></div>';
 }
 async function manualSaveGame(){
   const note = document.getElementById("save-load-note");
   if(!session || !userId){
-    toast("Sign in with Google first — then Save Game pushes to the Versace server");
+    toast("Sign in with Google first — then Save Game pushes to the Versace / Mutagen Cloud server");
     if(note) note.innerHTML = '<p class="auth-note err">Not signed in — '+
       'nothing was saved to the server. Your progress is safe on this device.</p>';
     return false;
   }
   save.matchStarsAt = Math.max(save.matchStarsAt||0, Date.now());
-  if(note) note.innerHTML = '<p style="color:var(--muted)">Saving to the Versace server…</p>';
+  if(note) note.innerHTML = '<p style="color:var(--muted)">Saving to the Versace / Mutagen Cloud server…</p>';
   if(!cloudReady) await loadCloudAndMerge();   // merge first, never blind-overwrite
   const ok = await uploadSave();
   if(ok) gpgsAutoSnapshot();
   if(ok){
-    toast("Saved to the Versace server · "+new Date(lastSyncAt).toLocaleTimeString());
+    toast("Saved to the Versace / Mutagen Cloud server · "+new Date(lastSyncAt).toLocaleTimeString());
     if(note) note.innerHTML = '<p style="color:#3ddc68;font-weight:700">✓ Saved '+
       new Date(lastSyncAt).toLocaleString()+' — collection, stars, playtime, '+
       'achievements and friends are on your server profile.</p>';
@@ -10055,12 +10153,12 @@ let __loadArmed = null;
 async function manualLoadGame(){
   const note = document.getElementById("save-load-note");
   if(!session || !userId){
-    toast("Sign in with Google first — Load Game pulls your Versace server profile");
+    toast("Sign in with Google first — Load Game pulls your Versace / Mutagen Cloud server profile");
     if(note) note.innerHTML = '<p class="auth-note err">Not signed in — '+
       'no server profile to load.</p>';
     return false;
   }
-  if(note) note.innerHTML = '<p style="color:var(--muted)">Checking the Versace server…</p>';
+  if(note) note.innerHTML = '<p style="color:var(--muted)">Checking the Versace / Mutagen Cloud server…</p>';
   try{
     const url = SUPABASE_URL+"/rest/v1/daily_packs_saves?user_id=eq."+
       encodeURIComponent(userId)+"&select=save,version,updated_at";
@@ -10092,7 +10190,7 @@ async function manualLoadGame(){
     try{ localStorage.setItem(SAVE_KEY, JSON.stringify(serializeSave(save))); }catch(e){}
     saveDirty = true; saveVersionSeq++;
     await uploadSave();
-    toast("Loaded your Versace server profile");
+    toast("Loaded your Versace / Mutagen Cloud server profile");
     if(note) note.innerHTML = '<p style="color:#3ddc68;font-weight:700">✓ '+
       'Profile loaded from the server ('+esc(serverAt)+') and merged.</p>';
     renderChrome(); showScreen(currentTab);
@@ -10117,7 +10215,7 @@ function bindSaveLoad(){
 }
 /* Google Play Games Saved Games (Snapshots) — dormant until Play
    Console registration + Saved Games enabled there. Same save
-   blob as the Versace server; richer save wins on load. */
+   blob as the Versace / Mutagen Cloud server; richer save wins on load. */
 const GPGS_SNAPSHOT_NAME = "yule-profile";
 function gpgsSnapshotNote(html){
   const note = document.getElementById("save-load-note");
@@ -10144,7 +10242,7 @@ function gpgsLoadSnapshot(){
     toast("Google Play Games loading activates once the game is "+
           "registered on Google Play");
     gpgsSnapshotNote('<p class="auth-note">Play Games Saved Games is '+
-      'not active yet — load from the Versace server above instead.</p>');
+      'not active yet — load from the Versace / Mutagen Cloud server above instead.</p>');
     return false;
   }
   const raw = gpgsBridge().loadSnapshot(GPGS_SNAPSHOT_NAME);
@@ -10955,7 +11053,7 @@ function gpgsProgress(){
 }
 function gpgsSaveProgress(p){
   save.achievements = p;
-  persistSave();   /* achievements save to the Versace server profile */
+  persistSave();   /* achievements save to the Versace / Mutagen Cloud server profile */
 }
 function gpgsBridge(){
   return (window.YuleNative && window.YuleNative.playGames) || null;
@@ -11092,7 +11190,7 @@ tradeAllExtras = function(){ const r=_tradeAllExtras(); if(r&&r.count) gpgsOnTra
 /* ============================================================
    ONLINE PvP (v2.2.5, Vin Dec 30): "combine all users so
    they can battle if online." One combined pool across every
-   platform/version on the Versace server: presence (green
+   platform/version on the Versace / Mutagen Cloud server: presence (green
    dot), Battle Online matchmaking queue, direct live
    challenges to online friends/pool players, realtime-synced
    turn-based battles (Supabase Realtime broadcast + REST
@@ -11847,7 +11945,7 @@ window.__YULE_TEST__ = {
   buildAuthorizeUrl:buildAuthorizeUrl, parseAuthParams:parseAuthParams,
   recordSessionProfile:recordSessionProfile,
   getProfile:()=>playerProfile, eventQueue:eventQueue,
-  setGoogleIdentity:(email,uid,name)=>{ verifiedEmail=email; userId=uid;
+  setGoogleIdentity:(email,uid,name)=>{ verifiedEmail=email; verifiedEmailConfirmed=true; userId=uid;
     verifiedProvider="google"; accountDisplayName=name;
     session={ access_token:"test", refresh_token:"test" }; },
   canPayCost:canPayCost, missingForMove:missingForMove,
@@ -11874,7 +11972,7 @@ window.__YULE_TEST__ = {
   challengeFriend:challengeFriend, relationTo:relationTo,
   getFriendsState:()=>friendsState, oppDeckSpec:oppDeckSpec,
   playtimeText:playtimeText, friendCode:friendCode,
-  setVerified:(email,uid)=>{ verifiedEmail=email; userId=uid; session={ access_token:'test', refresh_token:'test' }; },
+  setVerified:(email,uid)=>{ verifiedEmail=email; verifiedEmailConfirmed=true; userId=uid; session={ access_token:'test', refresh_token:'test' }; },
   profileScreen:profileScreen, isSubscriber:isSubscriber,
   subPrice:subPrice, packPrice:packPrice, packLocked:packLocked,
   freeClaimAvailable:freeClaimAvailable, subClaimAvailable:subClaimAvailable,
