@@ -971,6 +971,9 @@ body.fx-flash{animation:fx-bodyflash .45s ease-out}
 
   /* ---------- MUTAGEN expansion (v1.4.0) ---------- */
   .pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:16px 14px 0}
+.promo-unlock-banner{margin:14px;padding:14px 16px;border:2px solid #a3e635;border-radius:14px;background:linear-gradient(135deg,#2a0714,#14260a);color:#fff;text-align:center;box-shadow:0 0 22px rgba(163,230,53,.45)}
+.promo-unlock-banner b{color:#ffd23e;font-size:19px;letter-spacing:.04em}
+.promo-unlock-banner span{display:block;margin-top:5px;color:#e7ffd0;font-size:13.5px;line-height:1.45}
   .pack-cell{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;
     background:rgba(20,8,12,.72);text-align:center;padding-bottom:12px}
   .pack-cell img{width:100%;height:190px;object-fit:cover;object-position:top;display:block}
@@ -1785,7 +1788,7 @@ const MUTAGEN_PER_DAY = 10;                          // old daily rate (pre-anch
 const DROP_WINDOW_MS = 6 * 60 * 60 * 1000;           // 6-hour drop/claim windows
 const MUTAGEN_PER_WINDOW = 10;
 const MUTAGEN_DROP_ANCHOR_UTC = Date.UTC(2026, 11, 31); // 2026-12-31T00:00:00Z
-const GAME_VERSION = "3.0.2";
+const GAME_VERSION = "3.0.3";
 function mutagenDayNumber(nowMs){
   const d = new Date(nowMs || Date.now());
   const utcMid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -2113,7 +2116,7 @@ function buyPackGold(key){
     toast("🔒 " + pack.name + " is a Damned Pass subscriber pack");
     showScreen("premium"); return false;
   }
-  const price = isAdmin() ? 0 : (GOLD_PACK_PRICES[pack.key] || 2);
+  const price = (isAdmin() || allPacksUnlockPromo()) ? 0 : (GOLD_PACK_PRICES[pack.key] || 2);
   if((save.gold || 0) < price){
     toast("Not enough Damned Gold — a " + pack.name + " pack costs " +
           price + " gold (you have " + (save.gold || 0) + ")");
@@ -2283,7 +2286,29 @@ function isSubscriber(nowMs){
 function subPrice(price){
   return isSubscriber() ? Math.max(1, Math.round(price*(1-SUB_DISCOUNT))) : price;
 }
-function packPrice(pack){
+/* ALL PACKS UNLOCKED PROMO (Vin Dec 31 23:55): every booster —
+   incl. newest GALAXIES / DAMNED HARVEST / New Year Cheer and
+   subscriber-only Apex — is unlocked and FREE to open for ALL
+   players until Jan 5, 2027 23:59 America/Regina. At Jan 6
+   00:00 Regina selected packs relock and are sale only again
+   (premium 900 coins/15 gold/$3.99, Apex subscriber-only,
+   Harvest back to its Jan 7-Feb 6 window). ETBs are not free. */
+const ALL_PACKS_UNLOCK_PROMO = {
+  start: Date.UTC(2027, 0, 1, 5, 55, 0),  // Dec 31 23:55 CST Regina
+  end:   Date.UTC(2027, 0, 6, 6, 0, 0)    // Jan 6 00:00 CST Regina
+};
+function allPacksUnlockPromo(nowMs){
+  const t = nowMs || Date.now();
+  return t >= ALL_PACKS_UNLOCK_PROMO.start && t < ALL_PACKS_UNLOCK_PROMO.end;
+}
+function promoUnlockBannerHtml(){
+  if(!allPacksUnlockPromo()) return "";
+  return '<div class="promo-unlock-banner"><b>🔓 ALL BOOSTER PACKS UNLOCKED — FREE UNTIL JAN 5!</b>'+
+    '<span>Every pack is free to open for everyone — including GALAXIES, DAMNED HARVEST &amp; New Year Cheer. '+
+    'Ends Jan 5, 2027 at 11:59 PM Regina time. After that, selected packs relock and are sale only again. Rip them while they\'re loose!</span></div>';
+}
+function packPrice(pack, nowMs){
+  if(allPacksUnlockPromo(nowMs)) return 0;
   // ALL packs FREE for admin to open (Vin Dec 31) — incl.
   // GALAXIES/Harvest. Regulars still earned by ripping/trading/
   // marketplace; only chase cards are auto-granted (see below).
@@ -2291,7 +2316,8 @@ function packPrice(pack){
   if(pack.premium) return pack.price;   // premium 900 flat for everyone, no discount
   return subPrice(pack.price);
 }
-function packLocked(pack){
+function packLocked(pack, nowMs){
+  if(allPacksUnlockPromo(nowMs)) return false;
   return !!(pack && pack.subOnly && !isSubscriber() && !isAdmin());
 }
 /* New Year Cheer drop (v2.2.2, Vin Dec 30): the booster drops for
@@ -2301,6 +2327,7 @@ function packLocked(pack){
 const NEWYEAR_DROP_UTC = Date.UTC(2027, 0, 1, 6, 0, 0);
 function packTimeLocked(pack, nowMs){
   if(!pack) return false;
+  if(allPacksUnlockPromo(nowMs)) return false;
   if(isAdmin()) return false;  // admin opens free anytime, incl. Harvest window
   const t = nowMs || Date.now();
   if(pack.key === "newyear") return t < NEWYEAR_DROP_UTC;
@@ -4204,7 +4231,7 @@ function startAnalyticsSession(){
   analyticsSessionId = (crypto.randomUUID ? crypto.randomUUID() :
     "s-" + Date.now() + "-" + Math.floor(Math.random()*1e9));
   analyticsSessionStart = Date.now();
-  trackEvent("session_start", { version:"3.0.2",
+  trackEvent("session_start", { version:"3.0.3",
     platform: location.protocol === "file:" ? "android" : "web" });
 }
 function endAnalyticsSession(){
@@ -4871,7 +4898,7 @@ function buyPack(key){
   save.coins -= price;
   addPack(pack.key, 1);
   persistSave(); renderChrome(); showScreen(currentTab);
-  toast(price === 0 ? "👑 Admin — "+pack.name+" booster added free"
+  toast(price === 0 ? (allPacksUnlockPromo() ? "🔓 FREE promo — "+pack.name+" booster added free until Jan 5" : "👑 Admin — "+pack.name+" booster added free")
                     : pack.name+" booster added to your stash");
   return true;
 }
@@ -5307,7 +5334,7 @@ function packCellHtml(pack){
     '<div class="p-name">'+esc(pack.name)+'</div>'+
     '<div class="p-sub">'+esc(pack.desc)+'<br>'+
       (n+" in your stash")+' · '+
-      (packPrice(pack) === 0 ? '<b style="color:#ffd23e">FREE (admin)</b>'
+      (packPrice(pack) === 0 ? '<b style="color:#ffd23e">'+(allPacksUnlockPromo() ? "FREE — UNLOCKED UNTIL JAN 5" : "FREE (admin)")+'</b>'
         : STRIPE_PACK_LINKS[pack.key] ? pack.price+' coins · $3.99 USD'
         : priceHtml(pack.price)+' coins')+'</div>'+
     (timeLocked
@@ -5385,6 +5412,7 @@ function ripScreen(){
       '<h1 class="gothic">RIP A <span class="damned">DAMNED</span> PACK</h1>'+
       '<div class="tag">1 RARE OR HIGHER GUARANTEED</div>'+
     '</div>'+
+promoUnlockBannerHtml()+
     '<div class="ai-panel">'+aiPanelHead()+aiDealBlock()+'</div>'+
     '<button class="btn-claim" data-action="claim" '+(claimed?"disabled":"")+'>'+
       (claimed ? "Next free pack in "+claimCountdownText()
@@ -9081,6 +9109,7 @@ function homeScreen(){
       'onerror="this.onerror=null;this.src=\''+ASSET_FALLBACK.hero+'\'">'+
       '<div class="pk-news-txt"><small>SANTA WATCH</small>'+
       'Every Prismatic Foil Chaser sighting, tracked daily</div></div>'+
+promoUnlockBannerHtml()+
     '<div class="pk-carousel" id="pk-carousel">'+
       PACK_TYPES.map((p,i)=>
         '<div class="pk-pack'+(i===pkPackIdx?" sel":"")+'" data-pack-idx="'+i+'">'+
@@ -9089,7 +9118,8 @@ function homeScreen(){
           (packTimeLocked(p) ? '<div class="pack-lock"><span>'+packLockLabel(p)+'</span>'+
                                 (p.key==="newyear" ? '<span class="ny-count">'+newYearCountdownText()+'</span>' : '')+'</div>'
            : packLocked(p) ? '<div class="pack-lock">🔒<span>SUBSCRIBERS ONLY</span></div>'
-                         : (p.subOnly ? '<div class="pack-sub-tag">👑 DAMNED PASS</div>'
+                         : (allPacksUnlockPromo() ? '<div class="pack-sub-tag">🔓 FREE UNTIL JAN 5</div>'
+                           : p.subOnly ? '<div class="pack-sub-tag">👑 DAMNED PASS</div>'
                            : (STRIPE_PACK_LINKS[p.key] ? '<div class="pack-sub-tag">900 ● · $3.99</div>' : '')))+
           '<div class="pk-pack-name gothic">'+esc(p.name)+'</div>'+
           '<div class="pk-pack-desc">'+esc(p.desc)+'</div>'+
@@ -9584,7 +9614,7 @@ function shopOtherHtml(){
     '<button data-shop-sub="'+k+'" class="'+(shopSubSeg===k?"on":"")+'">'+label+'</button>'
   ).join("")+'</div>';
   if(shopSubSeg === "main"){
-    html += '<h2 class="sec gothic">Booster packs — coins or Damned Gold</h2>'+
+    html += promoUnlockBannerHtml()+'<h2 class="sec gothic">Booster packs — coins or Damned Gold</h2>'+
       '<p class="sec-sub">Every pack contains only its own set. Premium packs stay 900 coins flat, or 15 gold, or $3.99 USD.<br><strong>ALL booster packs and ETBs are STRICTLY DIGITAL. FINAL SALES. No refunds.</strong> Except where consumer law requires otherwise — this policy does not override rights that cannot be waived by law.</p>'+
       '<div class="pack-grid">'+PACK_TYPES.map(packCellHtml).join("")+'</div>';
   } else if(shopSubSeg === "limited"){
@@ -9859,7 +9889,7 @@ function profileScreen(){
     '<div style="margin:14px"><button class="btn-ghost" id="goto-friends" '+
       'style="width:100%">👥 Friends — add collectors &amp; BOTs</button></div>'+
     '<p class="sec-sub" style="text-align:center;margin-top:18px">'+
-      'Yule of the Damned TCG Version 3.0.2 · by Vin Versace · #MutagenTCG<br>'+
+      'Yule of the Damned TCG Version 3.0.3 · by Vin Versace · #MutagenTCG<br>'+
       'Mutated Monsters · Nightmare Christmas · Horror Card Art<br>'+
       'Music provided by Vin Versace Music</p>'+
     playtimeFooterHtml()+
@@ -9940,7 +9970,7 @@ function playtimeText(){
 function playtimeFooterHtml(){
   return '<p class="playtime-foot">⏱ Total playtime '+
     '<b id="playtime-val">'+playtimeText()+'</b> · '+
-    'Yule of the Damned TCG Version 3.0.2 · by Vin Versace<br>'+
+    'Yule of the Damned TCG Version 3.0.3 · by Vin Versace<br>'+
     'Music provided by Vin Versace Music</p>';
 }
 setInterval(()=>{
@@ -11807,7 +11837,7 @@ window.__YULE_TEST__ = {
   CHASE_PRICES:CHASE_PRICES, CHASE_TRADE_COST:CHASE_TRADE_COST,
   spareValue:spareValue,
   playPhage:playPhage, monHp:monHp, finalFormOf:finalFormOf,
-  packPrice:packPrice, packLocked:packLocked, isSubscriber:isSubscriber,
+  packPrice:packPrice, packLocked:packLocked, isSubscriber:isSubscriber, allPacksUnlockPromo:allPacksUnlockPromo, ALL_PACKS_UNLOCK_PROMO:ALL_PACKS_UNLOCK_PROMO, buyPack:buyPack, promoUnlockBannerHtml:promoUnlockBannerHtml,
   drawFoil:drawFoil, poolOf:poolOf, doSpin:doSpin,
   spinAvailable:spinAvailable, WHEEL_PRIZES:WHEEL_PRIZES,
   claimHoloChase:claimHoloChase, holoClaimAvailable:holoClaimAvailable,

@@ -2,6 +2,10 @@
 
 ![Yule of the Damned TCG](docs/images/banner.jpg)
 
+## 🔓 ALL BOOSTER PACKS UNLOCKED — FREE UNTIL JAN 5, 2027! (v3.0.3)
+
+Every booster pack is unlocked and **free to open for everyone** until **Jan 5, 2027 at 11:59 PM Regina time** — including the newest **GALAXIES, DAMNED HARVEST & New Year Cheer** packs. After Jan 5, selected packs relock and are sale only again (premium packs 900 coins / 15 gold / $3.99 USD, Apex Damned Pass only, DAMNED HARVEST Jan 7–Feb 6). Rip them while they're loose! #MutagenTCG #YuleOfTheDamnedTCG #GALAXIES #DamnedHarvest
+
 ## 🪐 GALAXIES — LIVE NOW in v3.0.1 🔥
 
 ![GALAXIES pack, ETB, playmat, sleeves and token — live now](docs/images/galaxies-truecolor-hero-dropping-soon.jpg)

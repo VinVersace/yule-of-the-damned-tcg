@@ -1,6 +1,6 @@
 /* Yule of the Damned TCG — offline shell for home-screen install.
    Bump CACHE_VERSION whenever the game ships an update. */
-const CACHE_VERSION = "yule-of-the-damned-v3.0.0";
+const CACHE_VERSION = "yule-of-the-damned-v3.0.3";
 const SHELL = [
   ".",
   "index.html",
