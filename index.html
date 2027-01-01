@@ -1795,7 +1795,7 @@ const MUTAGEN_PER_DAY = 10;                          // old daily rate (pre-anch
 const DROP_WINDOW_MS = 6 * 60 * 60 * 1000;           // 6-hour drop/claim windows
 const MUTAGEN_PER_WINDOW = 10;
 const MUTAGEN_DROP_ANCHOR_UTC = Date.UTC(2026, 11, 31); // 2026-12-31T00:00:00Z
-const GAME_VERSION = "3.0.4";
+const GAME_VERSION = "3.0.5";
 function mutagenDayNumber(nowMs){
   const d = new Date(nowMs || Date.now());
   const utcMid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -4294,7 +4294,7 @@ function startAnalyticsSession(){
   analyticsSessionId = (crypto.randomUUID ? crypto.randomUUID() :
     "s-" + Date.now() + "-" + Math.floor(Math.random()*1e9));
   analyticsSessionStart = Date.now();
-  trackEvent("session_start", { version:"3.0.4",
+  trackEvent("session_start", { version:"3.0.5",
     platform: location.protocol === "file:" ? "android" : "web" });
 }
 function endAnalyticsSession(){
@@ -9089,18 +9089,27 @@ function doSpin(forceIdx){
   wheelSpinning = true;
   playSfx("wheel");
   const seg = 360 / WHEEL_PRIZES.length;
-  const target = 360*6 - (idx*seg + seg/2);
+  /* Land inside the winning segment, not dead-centre every time. */
+  const jitter = (Math.random() - 0.5) * seg * 0.55;
+  const target = 360*6 - (idx*seg + seg/2) + jitter;
   const wheel = document.getElementById("wheel-disc");
   const result = document.getElementById("wheel-result");
   const btn = document.getElementById("wheel-spin-btn");
   if(btn) btn.disabled = true;
   if(result) result.textContent = "Spinning…";
   if(wheel){
+    /* NOTE: never put .wheel-shake on #wheel-disc — its keyframe
+       animation sets transform, which overrides the spin rotation
+       and leaves the wheel twitching in place (Vin, Jan 1). */
+    wheel.style.transition = "none";
+    wheel.style.transform = "rotate(0deg)";
+    void wheel.offsetWidth; /* commit the start position */
     wheel.style.transition = "transform 5.2s cubic-bezier(.08,.82,.06,1)";
-    wheel.classList.add("wheel-shake");
     const ptr=document.querySelector(".wheel-pointer");
     let ticks=0; const tickIv=setInterval(()=>{ if(ptr)ptr.classList.toggle("tick"); playSfx("coin"); if(++ticks>26)clearInterval(tickIv); },180);
-    wheel.style.transform = "rotate("+target+"deg)";
+    requestAnimationFrame(()=>{
+      wheel.style.transform = "rotate("+target+"deg)";
+    });
   }
   setTimeout(()=>{
     wheelSpinning = false;
@@ -9987,7 +9996,7 @@ function profileScreen(){
     '<div style="margin:14px"><button class="btn-ghost" id="goto-friends" '+
       'style="width:100%">👥 Friends — add collectors &amp; BOTs</button></div>'+
     '<p class="sec-sub" style="text-align:center;margin-top:18px">'+
-      'Yule of the Damned TCG Version 3.0.4 · by Vin Versace · #MutagenTCG<br>'+
+      'Yule of the Damned TCG Version 3.0.5 · by Vin Versace · #MutagenTCG<br>'+
       'Mutated Monsters · Nightmare Christmas · Horror Card Art<br>'+
       'Music provided by Vin Versace Music</p>'+
     playtimeFooterHtml()+
@@ -10068,7 +10077,7 @@ function playtimeText(){
 function playtimeFooterHtml(){
   return '<p class="playtime-foot">⏱ Total playtime '+
     '<b id="playtime-val">'+playtimeText()+'</b> · '+
-    'Yule of the Damned TCG Version 3.0.4 · by Vin Versace<br>'+
+    'Yule of the Damned TCG Version 3.0.5 · by Vin Versace<br>'+
     'Music provided by Vin Versace Music</p>';
 }
 setInterval(()=>{
