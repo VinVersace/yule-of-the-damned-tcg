@@ -2,13 +2,13 @@
 
 ![Yule of the Damned TCG](docs/images/banner.jpg)
 
-## 🪐 GALAXIES — DROPPING SOON
+## 🪐 GALAXIES — LIVE NOW in v3.0.1 🔥
 
-![GALAXIES pack, ETB, playmat, sleeves and token — dropping soon](docs/images/galaxies-truecolor-hero-dropping-soon.jpg)
+![GALAXIES pack, ETB, playmat, sleeves and token — live now](docs/images/galaxies-truecolor-hero-dropping-soon.jpg)
 
-![All 90 GALAXIES 1st Edition cards — dropping soon](docs/images/galaxies-truecolor-montage-dropping-soon.jpg)
+![All 100 GALAXIES 1st Edition cards — live now](docs/images/galaxies-truecolor-montage-dropping-soon.jpg)
 
-## 🎬 GALAXIES + DAMNED HARVEST commercials — DROPPING SOON Jan 7
+## 🎬 GALAXIES + DAMNED HARVEST commercials — LIVE NOW
 Watch all 4 TV commercials and scan the QR to download and play now: [GALAXIES #1](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/GALAXIES-commercial-1.mp4) · [GALAXIES #2](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/GALAXIES-commercial-2.mp4) · [DAMNED HARVEST #1](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/DAMNED-HARVEST-commercial-1.mp4) · [DAMNED HARVEST #2](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/DAMNED-HARVEST-commercial-2.mp4)
 Find the game on itch.io, TapTap, GitHub and Web PWA.
 
@@ -58,7 +58,7 @@ This is an **update to the existing game** (previous release: v2.0.0). Your coll
 - 🏪 **Marketplace buy & trade** — the hardest cards to pull (Prismatic Chase, One of a Kind, Ultra and Holo Rares) can be bought with coins or traded for in-game.
 - ⚔️ **Battle board shrunk to fit your screen** — full card faces, bench, hand and attack buttons, no scrolling mid-fight.
 - 🎁 **Free pack every 6 hours**, MUTAGEN drops every 6 hours, **every pack 5 cards, never duplicates**.
-- 🃏 **516 cards** total: 106 Yule of the Damned + 50 New Year Cheer + 4 Prismatic Chase + 356 MUTAGEN expansion.
+- 🃏 **669 cards** total: 106 Yule + 54 New Year Cheer + 100 GALAXIES 1st Edition + 53 DAMNED HARVEST promo (Jan 7–Feb 6) + 356 MUTAGEN.
 - 🎡 Daily prize wheel, 6 One of a Kind cryptids, premium packs 900 coins or $3.99 CAD, Damned Pass with a free holo-chase card every month.
 
 **📥 Get the update:** [Yule of the Damned TCG — UPDATE v2.2.2 (Android APK + videos)](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/tag/v2.2.2)
