@@ -10,7 +10,9 @@
 
 ## 🎬 GALAXIES + DAMNED HARVEST commercials — DROPPING SOON Jan 7
 Watch all 4 TV commercials and scan the QR to download and play now: [GALAXIES #1](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/GALAXIES-commercial-1.mp4) · [GALAXIES #2](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/GALAXIES-commercial-2.mp4) · [DAMNED HARVEST #1](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/DAMNED-HARVEST-commercial-1.mp4) · [DAMNED HARVEST #2](https://github.com/VinVersace/yule-of-the-damned-tcg/releases/download/v3.0.0/DAMNED-HARVEST-commercial-2.mp4)
-Find the game on itch.io, TapTap, GitHub and Web PWA. #MutagenTCG #YuleOfTheDamnedTCG #GALAXIES #DamnedHarvest — DAMNED HARVEST limited promo Jan 7–Feb 6, digital cards only.
+Find the game on itch.io, TapTap, GitHub and Web PWA.
+
+**ALL booster packs and ETBs are STRICTLY DIGITAL. FINAL SALES. No refunds.** Except where consumer law requires otherwise — this policy does not override rights that cannot be waived by law. #MutagenTCG #YuleOfTheDamnedTCG #GALAXIES #DamnedHarvest — DAMNED HARVEST limited promo Jan 7–Feb 6, digital cards only.
 
 **Santa has gone full horror — and the naughty list just became a card game.**
 
